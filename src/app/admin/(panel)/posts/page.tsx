@@ -190,9 +190,10 @@ export default function PostsListPage() {
                         timeStyle: "short",
                       })}
                     </span>
-                    <span className="inline-flex items-center gap-1 tabular-nums">
-                      <Eye className="w-3 h-3" />
-                      {p.views.toLocaleString("fa-IR")}
+                    <span className="inline-flex items-center gap-1 tabular-nums rounded-md bg-zinc-100 px-2 py-0.5 text-zinc-700" title="تعداد بازدید ثبت‌شدهٔ خبر">
+                      <Eye className="w-3 h-3" aria-hidden="true" />
+                      <span>بازدید:</span>
+                      {(p.views ?? 0).toLocaleString("fa-IR")}
                     </span>
                     {p.placements?.length > 0 && (
                       <span className="text-zinc-400">
