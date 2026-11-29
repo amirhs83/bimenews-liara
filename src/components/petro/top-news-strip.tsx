@@ -13,8 +13,8 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
 
   return (
     <section className="bg-white border-b border-zinc-200">
-      <div className="max-w-[1440px] mx-auto px-4 lg:px-6 pb-6 pt-2.5">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="max-w-[1440px] mx-auto px-4 lg:px-6 pb-8 sm:pb-6 pt-2.5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[22px] sm:gap-6">
           {/* Breaking headlines list (left side on desktop) */}
           <div className={hero ? "lg:col-span-6 order-2 lg:order-2" : "lg:col-span-12 order-2 lg:order-1"}>
             <div className="flex items-center gap-3 mb-4">
@@ -34,7 +34,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                 <a
                   key={item.id}
                   href={item.href ?? "#"}
-                  className="flex items-start gap-3 sm:gap-4 py-[9px] sm:py-[14px] group hover:bg-zinc-50/60 -mx-2 sm:-mx-3 px-2 sm:px-3 rounded-lg transition-all"
+                  className="flex items-start gap-3 sm:gap-4 py-0 sm:py-[14px] group hover:bg-zinc-50/60 -mx-2 sm:-mx-3 px-2 sm:px-3 rounded-lg transition-all"
                 >
                   <div className="w-[108px] sm:w-24 aspect-video flex-shrink-0 overflow-hidden rounded-md bg-zinc-100 ring-1 ring-zinc-200">
                     <SmartImage
@@ -52,7 +52,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                     </h3>
                     {/* Persian time + date — BELOW the title with a consistent gap:
                         time at the far left, then the date, clock icon trailing */}
-                    <div className="mt-1 sm:mt-2 flex items-center justify-end gap-1 sm:gap-1.5 text-[10px] leading-3 sm:text-[11px] sm:leading-normal text-zinc-500 tabular-nums">
+                    <div className="mt-[2px] sm:mt-2 flex items-center justify-end gap-1 sm:gap-1.5 text-[10px] leading-3 sm:text-[11px] sm:leading-normal text-zinc-500 tabular-nums">
                       <Clock className="w-3 h-3 shrink-0" />
                       <span>{item.date}</span>
                       <span>{item.time}</span>
