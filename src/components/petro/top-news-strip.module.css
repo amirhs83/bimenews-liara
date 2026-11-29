@@ -132,7 +132,7 @@
   /* Metadata — small and very quiet, bottom-left: time leftmost, then date.
      #a1a1aa (zinc-400) keeps it clearly fainter than the lead text. */
   a.flatRoot .heroMeta {
-    padding-top: 10px;
+    padding-top: 8px;
     font-size: 11px;
     color: #a1a1aa;
     gap: 4px;
