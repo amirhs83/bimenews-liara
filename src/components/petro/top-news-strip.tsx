@@ -15,7 +15,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
   return (
     <section className="bg-white border-b border-zinc-200">
       <div className="max-w-[1440px] mx-auto px-4 lg:px-6 pb-8 sm:pb-6 pt-2.5">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[22px] sm:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[20px] sm:gap-6">
           {/* Breaking headlines list (left side on desktop) */}
           <div className={hero ? "lg:col-span-6 order-2 lg:order-2" : "lg:col-span-12 order-2 lg:order-1"}>
             <div className="flex items-center gap-3 mb-4">
