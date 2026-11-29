@@ -29,7 +29,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
               <div className="flex-1 h-px bg-gradient-to-l from-zinc-200 to-transparent"></div>
             </div>
 
-            <div className="divide-y divide-zinc-100">
+            <div className="divide-y divide-transparent sm:divide-zinc-100">
               {breaking.map((item) => (
                 <a
                   key={item.id}
