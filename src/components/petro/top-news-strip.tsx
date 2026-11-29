@@ -1,4 +1,5 @@
 import { Clock, Flame } from "lucide-react";
+import type { CSSProperties } from "react";
 import SmartImage from "./smart-image";
 import styles from "./top-news-strip.module.css";
 import type { HomePost } from "@/lib/home-data";
@@ -29,7 +30,10 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
               <div className="flex-1 h-px bg-gradient-to-l from-zinc-200 to-transparent"></div>
             </div>
 
-            <div className="divide-y divide-transparent sm:divide-zinc-100">
+            <div
+              className={`divide-y divide-transparent sm:divide-zinc-100 ${styles.breakingList}`}
+              style={{ "--extra-news-spacing": `${Math.max(0, breaking.length - 1) * 2}px` } as CSSProperties}
+            >
               {breaking.map((item) => (
                 <a
                   key={item.id}

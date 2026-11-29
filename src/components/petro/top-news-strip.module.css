@@ -33,6 +33,15 @@
 }
 
 @media (max-width: 639.98px) {
+  /* Redistribute the bottom whitespace without increasing the section height. */
+  .breakingList {
+    margin-bottom: calc(-1 * var(--extra-news-spacing));
+  }
+
+  .breakingList > a + a {
+    margin-top: 2px;
+  }
+
   /* Flat newspaper box instead of the rounded white card */
   a.flatRoot {
     border: 0;
