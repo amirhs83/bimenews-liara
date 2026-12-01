@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import bcrypt from "bcryptjs";
+import { verifyAdminPassword } from "@/lib/admin-password";
 import { db } from "@/lib/db";
 import {
   createSessionToken,
@@ -57,12 +57,10 @@ export async function POST(req: Request) {
   }
 
   const admin = await db.adminUser.findUnique({ where: { email } });
-  // Always run a compare (against a dummy hash for unknown emails) so response
-  // timing does not leak whether the email exists.
-  const DUMMY_HASH = "$2b$12$BQQNTN5pQvLq87RPLWkMI.AevlWanrxiKosppMObU.F0iAAaswex6";
-  const passwordOk = await bcrypt.compare(
+  const passwordOk = await verifyAdminPassword(
+    email,
     password,
-    admin?.passwordHash ?? DUMMY_HASH
+    admin?.passwordHash ?? null
   );
 
   if (!admin || !passwordOk) {
