@@ -15,6 +15,7 @@ export interface HomePost {
   categoryKey: string;
   date: string;
   time: string;
+  publishedAt: string; // ISO timestamp — used for relative-time display
   href: string | null; // null when the post has no dedicated page
   imageUrl?: string;
   imageAlt: string;
@@ -35,6 +36,7 @@ function toHomePost(p: any): HomePost {
     categoryKey: p.category?.slug ?? "insurance-market",
     date: faDate(publishedAt),
     time: faTime(publishedAt),
+    publishedAt: publishedAt.toISOString(),
     href: p.hasOwnPage ? `/news/${p.slug}` : null,
     imageUrl: p.homeImage?.url ?? undefined,
     imageAlt: p.homeImageAlt || p.title,

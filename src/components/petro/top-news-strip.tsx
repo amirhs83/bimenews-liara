@@ -1,8 +1,8 @@
 import { Clock, Flame } from "lucide-react";
-import type { CSSProperties } from "react";
 import SmartImage from "./smart-image";
 import styles from "./top-news-strip.module.css";
 import type { HomePost } from "@/lib/home-data";
+import { faRelativeTime } from "@/lib/post-format";
 
 interface Props {
   breaking: HomePost[];
@@ -17,7 +17,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
       <div className="max-w-[1440px] mx-auto px-4 lg:px-6 pb-8 sm:pb-6 pt-2.5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-[19px] sm:gap-6">
           {/* Breaking headlines list (left side on desktop) */}
-          <div className={hero ? "lg:col-span-6 order-2 lg:order-2" : "lg:col-span-12 order-2 lg:order-1"}>
+          <div className={`${hero ? "lg:col-span-6 order-2 lg:order-2" : "lg:col-span-12 order-2 lg:order-1"} ${styles.refSection}`}>
             <div className="flex items-center gap-3 mb-4">
               <div className="breaking-badge">
                 <span className="live-dot"></span>
@@ -30,36 +30,53 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
               <div className="flex-1 h-px bg-gradient-to-l from-zinc-200 to-transparent"></div>
             </div>
 
-            <div
-              className={`divide-y divide-transparent sm:divide-zinc-100 ${styles.breakingList}`}
-              style={{ "--extra-news-spacing": `${Math.max(0, breaking.length - 1) * 2}px` } as CSSProperties}
-            >
+            {/* Mobile reference cards (photo right, title top, category badge
+                bottom-left, clock+time bottom-right). Tailwind classes below
+                carry the desktop values; the mobile reference-exact values
+                live in top-news-strip.module.css under @media <640px, keyed
+                by refCard/refThumb/refBody/refTitle/refMeta/refBadge. */}
+            <div className={`-mx-2 flex flex-col sm:mx-0 ${styles.refList}`}>
               {breaking.map((item) => (
                 <a
                   key={item.id}
                   href={item.href ?? "#"}
-                  className="flex items-start gap-3 sm:gap-4 py-0 sm:py-[14px] group hover:bg-zinc-50/60 -mx-2 sm:-mx-3 px-2 sm:px-3 rounded-lg transition-all"
+                  className={`group flex items-stretch overflow-hidden rounded-[14px] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_4px_14px_rgba(0,0,0,0.12)] ${styles.refCard}`}
                 >
-                  <div className="w-[108px] sm:w-24 aspect-video flex-shrink-0 overflow-hidden rounded-md bg-zinc-100 ring-1 ring-zinc-200">
+                  {/* Photo — right side (first child in RTL flow). 165x110
+                      (3:2) landscape frame, cover-filled */}
+                  <div
+                    className={`mt-[7px] mb-[18px] mr-[7px] w-[165px] h-[110px] shrink-0 overflow-hidden rounded-[8px] bg-zinc-100 max-[400px]:w-[132px] max-[400px]:h-[88px] ${styles.refThumb}`}
+                  >
                     <SmartImage
                       src={item.imageUrl}
                       alt={item.imageAlt}
                       ratio="auto"
                       category={item.categoryKey}
-                      sizes="(max-width: 639px) 108px, 96px"
-                      className="!w-full !h-full"
+                      sizes="165px"
+                      className={`!w-full !h-full ${styles.cardImg}`}
                     />
                   </div>
-                  <div className="flex-1 min-w-0 flex flex-col pt-1">
-                    <h3 className="h-[52px] shrink-0 line-clamp-2 text-right font-bold text-[13.5px] text-[#08328c] group-hover:text-blue-700 transition-colors leading-[26px]">
+
+                  {/* Text — headline pinned to the TOP; bottom row pinned to
+                      the bottom: clock + relative time beside the photo
+                      (clock rightmost), category badge (header navy @80%)
+                      bottom-left */}
+                  <div className={`flex min-w-0 flex-1 flex-col pt-[13px] pb-[18px] pl-[10px] pr-[10px] ${styles.refBody}`}>
+                    <h3 className={`line-clamp-2 text-right font-bold text-[18px] leading-[32px] text-[#111111] group-hover:text-[#08328c] transition-colors ${styles.refTitle}`}>
                       {item.title}
                     </h3>
-                    {/* Persian time + date — BELOW the title with a consistent gap:
-                        time at the far left, then the date, clock icon trailing */}
-                    <div className="mt-[2px] sm:mt-2 flex items-center justify-end gap-1 sm:gap-1.5 text-[10px] leading-3 sm:text-[11px] sm:leading-normal text-zinc-500 tabular-nums">
-                      <Clock className="w-3 h-3 shrink-0" />
-                      <span>{item.date}</span>
-                      <span>{item.time}</span>
+                    <div className="mt-auto flex items-center justify-between gap-3">
+                      <span className={`flex shrink-0 items-center gap-1.5 text-[13px] leading-[18px] text-[#3F3F3F] ${styles.refMeta}`}>
+                        <Clock className="h-[17px] w-[17px] shrink-0" strokeWidth={1.8} />
+                        <span className="tabular-nums">
+                          {item.publishedAt ? faRelativeTime(new Date(item.publishedAt)) : item.date}
+                        </span>
+                      </span>
+                      {item.category ? (
+                        <span className={`shrink-0 rounded-[8px] bg-[rgba(4,19,38,0.8)] px-[10px] py-[11px] text-[13px] font-bold leading-[16px] text-white ${styles.refBadge}`}>
+                          {item.category}
+                        </span>
+                      ) : null}
                     </div>
                   </div>
                 </a>

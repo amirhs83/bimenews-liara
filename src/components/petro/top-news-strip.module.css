@@ -32,16 +32,99 @@
   display: none;
 }
 
+/* Cover only Top News thumbnails; preserve the hero and shared SmartImage. */
+.cardImg img {
+  object-fit: cover !important;
+}
+
+/* Card list rhythm — desktop/tablet value; the mobile override lives in
+   the <640px media query below (23px, measured from the reference). */
+.refList {
+  gap: 21px;
+}
+
+/*
+ * Mobile-only reference-exact card styling. Measured from the reference
+ * screenshot (591px wide downscale of a 1080px/3x phone screen), converted
+ * with CSS px = measured_px / 591 * 360 (VIEWPORT_CSS_WIDTH = 360, DPR 3).
+ * Scoped to <640px exactly like the flatRoot rules below, so tablet/desktop
+ * rendering is pixel-identical to before. Selector specificity
+ * (element + class) outranks the single-class Tailwind utilities they
+ * override, independent of bundle order.
+ */
 @media (max-width: 639.98px) {
-  /* Redistribute the bottom whitespace without increasing the section height. */
-  .breakingList {
-    margin-bottom: calc(-1 * var(--extra-news-spacing));
+  /* Scoped to the Top News column; the hero background remains unchanged. */
+  .refSection {
+    background: #fdfdfd;
   }
 
-  .breakingList > a + a {
-    margin-top: 2px;
+  /* Card list rhythm: card ≈ 87.5px + gap 15px = pitch 102.5px.
+     Cards sit 5.5px from the viewport edge (16px section padding - 10.5). */
+  .refList {
+    gap: 15px;
+    margin-inline: -10.5px;
   }
 
+  /* Card: white, radius 5, faint soft shadow, no border, no fixed height
+     (height = photo block: 5 + 73.5 + 9) */
+  a.refCard {
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Thumbnail: 110x73.5 (3:2) frame, 5px top / 3px right / 9px bottom
+     inset, 3px radius, cover-filled via .cardImg img */
+  a.refCard .refThumb {
+    width: 110px;
+    height: 73.5px;
+    margin: 5px 3px 9px 0;
+    border-radius: 3px;
+  }
+
+  /* Text column: title ink ~12.7px from card top (pt 8 + half leading),
+     badge left edge 3px from card left, 7.5px gap to the photo */
+  a.refCard .refBody {
+    padding: 8px 7.5px 10.5px 3px;
+  }
+
+  /* Title: 14px bold / 23px line pitch (measured pitch 37.4 image px),
+     near-black. 14px (not 13.5px) is required to reproduce the reference
+     line breaks with the fixture titles. */
+  a.refCard .refTitle {
+    font-size: 14px;
+    line-height: 23px;
+    color: #181818;
+  }
+
+  /* Meta: 8.5px bold #222 ("۱ ساعت پیش" = 46px at this size), 9px thin
+     outline clock (stroke ≈ 0.65px), icon rightmost, 5px icon-text gap */
+  a.refCard .refMeta {
+    font-size: 8.5px;
+    line-height: 12px;
+    font-weight: 700;
+    color: #222222;
+    gap: 5px;
+  }
+
+  a.refCard .refMeta svg {
+    width: 9px;
+    height: 9px;
+    stroke-width: 1.7;
+  }
+
+  /* Badge: 44x24 chip in the site-header navy at 80% strength (9px bold
+     white text, px 5.5 tuned so "بین الملل" renders at the reference's
+     44px chip width) */
+  a.refCard .refBadge {
+    border-radius: 5px;
+    background-color: rgba(4, 19, 38, 0.8);
+    padding: 5px 5.5px;
+    font-size: 9px;
+    line-height: 14px;
+  }
+}
+
+@media (max-width: 639.98px) {
   /* Flat newspaper box instead of the rounded white card */
   a.flatRoot {
     border: 0;
