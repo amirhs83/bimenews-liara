@@ -62,7 +62,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                       (clock rightmost), category badge (#C9CDCE)
                       bottom-left */}
                   <div className={`flex min-w-0 flex-1 flex-col pt-[13px] pb-[18px] pl-[10px] pr-[10px] ${styles.refBody}`}>
-                    <h3 className={`line-clamp-2 text-right font-bold text-[18px] leading-[32px] text-[#0F1D37] group-hover:text-[#0F1D37] transition-colors ${styles.refTitle}`}>
+                    <h3 className={`line-clamp-2 text-right font-bold text-[18px] leading-[32px] text-[#263C5A] group-hover:text-[#263C5A] transition-colors ${styles.refTitle}`}>
                       {item.title}
                     </h3>
                     <div className="mt-auto flex items-center justify-between gap-3">
@@ -123,7 +123,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                       null / undefined / empty / whitespace-only are treated as empty. */}
                   {hero.kicker?.trim() ? <div className={styles.rutitr}>{hero.kicker}</div> : null}
                   <h2
-                    className={`mt-1 sm:mt-2 text-[18px] font-bold leading-[29px] text-[#0F1D37] line-clamp-3 ${styles.heroTitle}`}
+                    className={`mt-1 sm:mt-2 text-[18px] font-bold leading-[29px] text-[#263C5A] line-clamp-3 ${styles.heroTitle}`}
                   >
                     {hero.title}
                   </h2>
