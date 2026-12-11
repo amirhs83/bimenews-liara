@@ -98,13 +98,13 @@
     padding-inline-end: 17px;
   }
 
-  /* Meta: 8.5px bold #222 ("۱ ساعت پیش" = 46px at this size), 9px thin
+  /* Meta: 8.5px bold, matching the hero date ("۱ ساعت پیش" = 46px), 9px thin
      outline clock (stroke ≈ 0.65px), icon rightmost, 5px icon-text gap */
   a.refCard .refMeta {
     font-size: 8.5px;
     line-height: 12px;
     font-weight: 700;
-    color: #222222;
+    color: #a1a1aa;
     gap: 5px;
     /* Match the reference clock inset without moving the badge or resizing the card. */
     transform: translateY(-1px);
@@ -116,15 +116,17 @@
     stroke-width: 1.7;
   }
 
-  /* Badge: 44x24 chip in the site-header navy at 38% strength (9px bold
+  /* Badge: 44x24 chip in the site-header navy at 22.8% strength (9px bold
      white text, px 5.5 tuned so "بین الملل" renders at the reference's
      44px chip width) */
   a.refCard .refBadge {
     border-radius: 5px;
-    background-color: rgba(4, 19, 38, 0.38);
+    background-color: rgba(4, 19, 38, 0.228);
     padding: 5px 5.5px;
     font-size: 9px;
     line-height: 14px;
+    /* Add 1px below the headline without moving the time or resizing the card. */
+    transform: translateY(1px);
   }
 }
 
