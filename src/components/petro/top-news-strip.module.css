@@ -93,7 +93,7 @@
   a.refCard .refTitle {
     font-size: 14px;
     line-height: 23px;
-    color: #0B1933;
+    color: #0F1D37;
     /* 20px total left inset in RTL: 3px body padding + 17px title padding. */
     padding-inline-end: 17px;
   }
@@ -185,7 +185,7 @@
     flex-shrink: 0;
   }
 
-  /* Headline — navy #0B1933, bold, JUSTIFIED exactly like the lead
+  /* Headline — navy #0F1D37, bold, JUSTIFIED exactly like the lead
      so title and lead share the same left/right text edges, capped at three lines */
   a.flatRoot .heroTitle {
     display: -webkit-box;
@@ -196,7 +196,7 @@
     margin-top: -2px;
     font-size: 18px;
     line-height: 29px;
-    color: #0B1933;
+    color: #0F1D37;
     text-align: justify;
   }
 
