@@ -59,10 +59,10 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
 
                   {/* Text — headline pinned to the TOP; bottom row pinned to
                       the bottom: clock + relative time beside the photo
-                      (clock rightmost), category badge (header navy @22.8%)
+                      (clock rightmost), category badge (#C9CDCE)
                       bottom-left */}
                   <div className={`flex min-w-0 flex-1 flex-col pt-[13px] pb-[18px] pl-[10px] pr-[10px] ${styles.refBody}`}>
-                    <h3 className={`line-clamp-2 text-right font-bold text-[18px] leading-[32px] text-[#08328c] group-hover:text-[#08328c] transition-colors ${styles.refTitle}`}>
+                    <h3 className={`line-clamp-2 text-right font-bold text-[18px] leading-[32px] text-[#07152F] group-hover:text-[#07152F] transition-colors ${styles.refTitle}`}>
                       {item.title}
                     </h3>
                     <div className="mt-auto flex items-center justify-between gap-3">
@@ -73,7 +73,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                         </span>
                       </span>
                       {item.category ? (
-                        <span className={`shrink-0 rounded-[8px] bg-[rgba(4,19,38,0.228)] px-[10px] py-[11px] text-[13px] font-bold leading-[16px] text-white ${styles.refBadge}`}>
+                        <span className={`shrink-0 rounded-[8px] bg-[#C9CDCE] px-[10px] py-[11px] text-[13px] font-bold leading-[16px] text-white ${styles.refBadge}`}>
                           {item.category}
                         </span>
                       ) : null}
@@ -123,7 +123,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                       null / undefined / empty / whitespace-only are treated as empty. */}
                   {hero.kicker?.trim() ? <div className={styles.rutitr}>{hero.kicker}</div> : null}
                   <h2
-                    className={`mt-1 sm:mt-2 text-[18px] font-bold leading-[29px] text-[#08328c] line-clamp-3 ${styles.heroTitle}`}
+                    className={`mt-1 sm:mt-2 text-[18px] font-bold leading-[29px] text-[#07152F] line-clamp-3 ${styles.heroTitle}`}
                   >
                     {hero.title}
                   </h2>

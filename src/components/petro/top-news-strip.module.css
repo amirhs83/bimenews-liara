@@ -93,7 +93,7 @@
   a.refCard .refTitle {
     font-size: 14px;
     line-height: 23px;
-    color: #08328c;
+    color: #07152F;
     /* 20px total left inset in RTL: 3px body padding + 17px title padding. */
     padding-inline-end: 17px;
   }
@@ -116,12 +116,12 @@
     stroke-width: 1.7;
   }
 
-  /* Badge: 44x24 chip in the site-header navy at 22.8% strength (9px bold
+  /* Badge: 44x24 chip with a #C9CDCE background (9px bold
      white text, px 5.5 tuned so "بین الملل" renders at the reference's
      44px chip width) */
   a.refCard .refBadge {
     border-radius: 5px;
-    background-color: rgba(4, 19, 38, 0.228);
+    background-color: #C9CDCE;
     padding: 5px 5.5px;
     font-size: 9px;
     line-height: 14px;
@@ -185,7 +185,7 @@
     flex-shrink: 0;
   }
 
-  /* Headline — dark news blue #08328C, bold, JUSTIFIED exactly like the lead
+  /* Headline — navy #07152F, bold, JUSTIFIED exactly like the lead
      so title and lead share the same left/right text edges, capped at three lines */
   a.flatRoot .heroTitle {
     display: -webkit-box;
@@ -196,7 +196,7 @@
     margin-top: -2px;
     font-size: 18px;
     line-height: 29px;
-    color: #08328c;
+    color: #07152F;
     text-align: justify;
   }
 
