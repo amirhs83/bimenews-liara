@@ -94,6 +94,8 @@
     font-size: 14px;
     line-height: 23px;
     color: #181818;
+    /* 20px total left inset in RTL: 3px body padding + 17px title padding. */
+    padding-inline-end: 17px;
   }
 
   /* Meta: 8.5px bold #222 ("۱ ساعت پیش" = 46px at this size), 9px thin
@@ -104,6 +106,8 @@
     font-weight: 700;
     color: #222222;
     gap: 5px;
+    /* Match the reference clock inset without moving the badge or resizing the card. */
+    transform: translateY(-1px);
   }
 
   a.refCard .refMeta svg {
