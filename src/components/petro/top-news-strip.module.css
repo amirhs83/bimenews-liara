@@ -88,12 +88,12 @@
   }
 
   /* Title: 14px bold / 23px line pitch (measured pitch 37.4 image px),
-     near-black. 14px (not 13.5px) is required to reproduce the reference
+     the same blue as the hero. 14px (not 13.5px) reproduces the reference
      line breaks with the fixture titles. */
   a.refCard .refTitle {
     font-size: 14px;
     line-height: 23px;
-    color: #181818;
+    color: #08328c;
     /* 20px total left inset in RTL: 3px body padding + 17px title padding. */
     padding-inline-end: 17px;
   }
@@ -116,12 +116,12 @@
     stroke-width: 1.7;
   }
 
-  /* Badge: 44x24 chip in the site-header navy at 80% strength (9px bold
+  /* Badge: 44x24 chip in the site-header navy at 65% strength (9px bold
      white text, px 5.5 tuned so "بین الملل" renders at the reference's
      44px chip width) */
   a.refCard .refBadge {
     border-radius: 5px;
-    background-color: rgba(4, 19, 38, 0.8);
+    background-color: rgba(4, 19, 38, 0.65);
     padding: 5px 5.5px;
     font-size: 9px;
     line-height: 14px;
