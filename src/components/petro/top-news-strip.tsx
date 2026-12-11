@@ -59,7 +59,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
 
                   {/* Text — headline pinned to the TOP; bottom row pinned to
                       the bottom: clock + relative time beside the photo
-                      (clock rightmost), category badge (header navy @65%)
+                      (clock rightmost), category badge (header navy @38%)
                       bottom-left */}
                   <div className={`flex min-w-0 flex-1 flex-col pt-[13px] pb-[18px] pl-[10px] pr-[10px] ${styles.refBody}`}>
                     <h3 className={`line-clamp-2 text-right font-bold text-[18px] leading-[32px] text-[#08328c] group-hover:text-[#08328c] transition-colors ${styles.refTitle}`}>
@@ -73,7 +73,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                         </span>
                       </span>
                       {item.category ? (
-                        <span className={`shrink-0 rounded-[8px] bg-[rgba(4,19,38,0.65)] px-[10px] py-[11px] text-[13px] font-bold leading-[16px] text-white ${styles.refBadge}`}>
+                        <span className={`shrink-0 rounded-[8px] bg-[rgba(4,19,38,0.38)] px-[10px] py-[11px] text-[13px] font-bold leading-[16px] text-white ${styles.refBadge}`}>
                           {item.category}
                         </span>
                       ) : null}
