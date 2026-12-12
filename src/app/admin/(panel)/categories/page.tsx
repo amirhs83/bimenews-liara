@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import CategoryTransfer from "@/components/admin/category-transfer";
 import {
   Plus,
   Pencil,
@@ -169,6 +170,8 @@ export default function CategoriesPage() {
           افزودن
         </button>
       </form>
+
+      <CategoryTransfer categories={items} onTransferred={load} />
 
       {/* Table */}
       <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
