@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import Image from "next/image";
 
 type Ratio = "16x9" | "4x3" | "1x1" | "auto";
@@ -25,49 +25,36 @@ const ratioClasses: Record<Ratio, string> = {
 
 const DEFAULT_SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 680px";
 
-/**
- * SmartImage - resilient image with multi-tier fallback (next/image optimized)
- * 1. Try the provided src (remote)
- * 2. Fall back to picsum.photos with a category-specific seed (always works)
- * 3. Final fallback to local branded SVG placeholder
- */
-function ImageWithFallback({
-  src,
-  alt,
-  priority,
-  eager,
-  sizes,
-  picsumUrl,
-  svgFallback,
-  onLoad,
-}: {
-  src: string;
-  alt: string;
-  priority?: boolean;
-  eager?: boolean;
-  sizes: string;
-  picsumUrl: string;
-  svgFallback: string;
-  onLoad: () => void;
-}) {
-  const [stage, setStage] = useState(0);
-  const currentSrc = stage === 0 ? src : stage === 1 ? picsumUrl : svgFallback;
+function NewsImage({
+  src, alt, priority, eager, sizes,
+}: SmartImageProps & { src: string }) {
+  const [state, setState] = useState<"loading" | "loaded" | "failed">("loading");
 
-  const handleError = () => {
-    setStage((s) => Math.min(s + 1, 2));
-  };
+  // Keep the frame empty on failure. Never substitute a different photograph.
+  if (state === "failed") return null;
 
   return (
-    <Image
-      src={currentSrc}
-      alt={alt}
-      fill
-      sizes={sizes}
-      priority={priority || eager}
-      onLoad={onLoad}
-      onError={handleError}
-      className="w-full h-full object-contain transition-transform duration-300"
-    />
+    <>
+      {state === "loading" && !priority && (
+        <div className="absolute inset-0 bg-gradient-to-br from-zinc-200 via-zinc-100 to-zinc-200 animate-pulse" />
+      )}
+      <div
+        className={`w-full h-full transition-opacity duration-300 ${
+          state === "loaded" || priority ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes={sizes}
+          priority={priority || eager}
+          onLoad={() => setState("loaded")}
+          onError={() => setState("failed")}
+          className="w-full h-full object-contain transition-transform duration-300"
+        />
+      </div>
+    </>
   );
 }
 
@@ -75,50 +62,29 @@ export default function SmartImage({
   src,
   alt,
   ratio = "16x9",
-  category = "oil",
   className = "",
   priority = false,
   eager = false,
   sizes = DEFAULT_SIZES,
 }: SmartImageProps) {
-  const seed = useMemo(
-    () => `${category}-${(alt || "").length}-${(src || "").length}`,
-    [category, alt, src]
-  );
-  const picsumUrl = useMemo(
-    () => `https://picsum.photos/seed/${seed}/800/450`,
-    [seed]
-  );
-  const svgFallback = `/placeholders/${category}-16x9.svg`;
-  const initialSrc = src || picsumUrl;
+  const imageUrl = src?.trim();
+  // Older sample posts can also have a Picsum URL stored as the source.
+  const showImage = imageUrl && !/^https?:\/\/(?:[\w-]+\.)*picsum\.photos(?:[/?#:]|$)/i.test(imageUrl);
 
-  const [loaded, setLoaded] = useState(priority);
-
-  // Use src as key so the inner component remounts when src changes
   return (
     <div
       className={`relative overflow-hidden bg-zinc-100 ${ratioClasses[ratio]} ${className}`}
     >
-      {!loaded && !priority && (
-        <div className="absolute inset-0 bg-gradient-to-br from-zinc-200 via-zinc-100 to-zinc-200 animate-pulse" />
-      )}
-      <div
-        className={`w-full h-full transition-opacity duration-300 ${
-          loaded || priority ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        <ImageWithFallback
-          key={initialSrc}
-          src={initialSrc}
+      {showImage && (
+        <NewsImage
+          key={imageUrl}
+          src={imageUrl}
           alt={alt}
           priority={priority}
           eager={eager}
           sizes={sizes}
-          picsumUrl={picsumUrl}
-          svgFallback={svgFallback}
-          onLoad={() => setLoaded(true)}
         />
-      </div>
+      )}
     </div>
   );
 }
