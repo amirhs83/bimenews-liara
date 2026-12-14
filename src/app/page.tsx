@@ -68,6 +68,9 @@ export const metadata: Metadata = {
   title: `${siteName} | ${siteTagline}`,
   description: siteDescription,
   alternates: { canonical: absoluteUrl("/"), ...rssAlternates },
+  other: {
+    "scrawly-verify": "scrawly-verify-e5d0ca4e9af4fe42f976cf060e8e1086",
+  },
   openGraph: {
     type: "website",
     locale: "fa_IR",
