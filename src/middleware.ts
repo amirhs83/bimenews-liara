@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 import { deletedNewsSlugs } from "@/lib/deleted-news-slugs";
+import { legacyNewsRedirect, storedNewsSlug } from "@/lib/news-path";
 
 const SESSION_COOKIE = "bimenews_session";
 
@@ -40,8 +41,24 @@ export async function middleware(req: NextRequest) {
 
   // Permanently deleted news posts -> 410 Gone
   const slug = newsSlugOf(pathname);
-  if (slug && deletedNewsSlugs.has(slug)) {
+  if (slug && (deletedNewsSlugs.has(slug) || deletedNewsSlugs.has(storedNewsSlug(slug)))) {
     return deletedNewsResponse();
+  }
+
+  const listing = pathname === "/archive" || pathname.startsWith("/category/");
+  if ((slug || listing) && (req.method === "GET" || req.method === "HEAD")) {
+    const target = req.nextUrl.clone();
+    const alias = slug && legacyNewsRedirect(slug);
+    if (alias) target.pathname = `/news/${alias}`;
+    if (pathname === "/category/regulation") target.pathname = "/category/insurance-market";
+    if (pathname === "/category/reports") {
+      target.pathname = "/archive";
+      target.searchParams.set("section", "gallery");
+    }
+    if (listing && target.searchParams.getAll("page").length === 1 && target.searchParams.get("page") === "1") {
+      target.searchParams.delete("page");
+    }
+    if (target.href !== req.nextUrl.href) return NextResponse.redirect(target, 301);
   }
 
   // Everything below only applies to admin pages / admin API routes
@@ -87,5 +104,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/news/:path*", "/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/news/:path*", "/category/:slug", "/archive", "/admin/:path*", "/api/admin/:path*"],
 };

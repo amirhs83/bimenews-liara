@@ -5,6 +5,8 @@ import { Clock } from "lucide-react";
 import { db } from "@/lib/db";
 import { getNavCategories } from "@/lib/home-data";
 import { absoluteUrl } from "@/lib/site";
+import { ARCHIVE_SIZE as PAGE_SIZE, archivePath, listingMeta, pageNumber } from "@/lib/seo";
+import { newsPath } from "@/lib/news-path";
 import { faDigits } from "@/lib/post-format";
 import SiteHeader from "@/components/petro/site-header";
 import SiteFooter from "@/components/petro/site-footer";
@@ -13,34 +15,30 @@ import BackToTop from "@/components/petro/back-to-top";
 import SmartImage from "@/components/petro/smart-image";
 
 export const revalidate = 60;
-const PAGE_SIZE = 20;
-type Props = { searchParams: Promise<{ page?: string | string[] }> };
-
-function pageNumber(value: string | string[] | undefined) {
-  if (value === undefined) return 1;
-  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) notFound();
-  const number = Number(value);
-  if (!Number.isSafeInteger(number)) notFound();
-  return number;
-}
-
-function pageUrl(page: number) {
-  return page === 1 ? "/archive" : `/archive?page=${page}`;
-}
+type Props = { searchParams: Promise<{ page?: string | string[]; section?: string | string[] }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const page = pageNumber((await searchParams).page);
+  const { page: rawPage, section } = await searchParams;
+  const page = pageNumber(rawPage);
+  if (!page) notFound();
+  const gallery = section === "gallery";
   return {
-    title: page === 1 ? "آرشیو آخرین خبرها" : `آرشیو آخرین خبرها — صفحه ${faDigits(page)}`,
-    description: "همهٔ خبرهای منتشرشدهٔ بیمه نیوز، از جدیدترین به قدیمی‌ترین",
-    alternates: { canonical: absoluteUrl(pageUrl(page)) },
-    robots: page > 1 ? { index: false, follow: true } : undefined,
+    ...listingMeta(gallery ? "گالری" : "آرشیو آخرین خبرها",
+      gallery ? "آرشیو خبرهای بخش گالری بیمه نیوز" : "همهٔ خبرهای منتشرشدهٔ بیمه نیوز، از جدیدترین به قدیمی‌ترین", page),
+    alternates: { canonical: absoluteUrl(archivePath(page, gallery)) },
   };
 }
 
 export default async function ArchivePage({ searchParams }: Props) {
-  const page = pageNumber((await searchParams).page);
-  const where = { status: "PUBLISHED" as const, publishedAt: { lte: new Date() } };
+  const { page: rawPage, section } = await searchParams;
+  const page = pageNumber(rawPage);
+  if (!page) notFound();
+  const gallery = section === "gallery";
+  const pageUrl = (n: number) => archivePath(n, gallery);
+  const where = {
+    status: "PUBLISHED" as const, publishedAt: { lte: new Date() },
+    ...(gallery ? { placements: { some: { section: { key: "gallery" } } } } : {}),
+  };
   const total = await db.post.count({ where });
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if (page > totalPages) notFound();
@@ -69,7 +67,7 @@ export default async function ArchivePage({ searchParams }: Props) {
       <CommodityTicker />
       <main className="flex-1 bg-white" dir="rtl">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          <h1 className="text-xl sm:text-2xl font-bold text-right border-b-2 border-[#08328c] pb-3 mb-2">آرشیو آخرین خبرها</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-right border-b-2 border-[#08328c] pb-3 mb-2">{gallery ? "گالری" : "آرشیو آخرین خبرها"}</h1>
           {posts.length === 0 ? (
             <p className="text-center text-sm text-zinc-500 py-12">هنوز خبری منتشر نشده است.</p>
           ) : (
@@ -96,7 +94,7 @@ export default async function ArchivePage({ searchParams }: Props) {
                 return (
                   <li key={post.id}>
                     {post.hasOwnPage ? (
-                      <Link href={`/news/${post.slug}`} className="group flex items-start gap-3 sm:gap-4 py-3">{content}</Link>
+                      <Link href={newsPath(post.slug)} className="group flex items-start gap-3 sm:gap-4 py-3">{content}</Link>
                     ) : (
                       <div className="flex items-start gap-3 sm:gap-4 py-3">{content}</div>
                     )}

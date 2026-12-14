@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { cache } from "react";
+import { newsCanonical, newsMeta } from "@/lib/seo";
+import { newsPath, storedNewsSlug } from "@/lib/news-path";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { decodeParam } from "@/lib/url-param";
-import { absoluteUrl, postUrl, rssAlternates, siteName } from "@/lib/site";
+import { absoluteUrl, rssAlternates, siteName } from "@/lib/site";
 import { faDate, faTime, faDuration } from "@/lib/post-format";
-import { getHomeSectionPosts, getNavCategories } from "@/lib/home-data";
+import { getNavCategories } from "@/lib/home-data";
 import SiteHeader from "@/components/petro/site-header";
 import CommodityTicker from "@/components/petro/commodity-ticker";
 import SiteFooter from "@/components/petro/site-footer";
@@ -35,8 +38,7 @@ const postInclude = {
   ogImage: true,
 } as const;
 
-async function getPost(rawSlug: string) {
-  const slug = decodeParam(rawSlug);
+const getPost = cache(async (slug: string) => {
   const post = await db.post.findFirst({
     where: { slug, status: "PUBLISHED", publishedAt: { lte: new Date() } },
     include: postInclude,
@@ -44,22 +46,22 @@ async function getPost(rawSlug: string) {
   // posts flagged "no dedicated page" never render
   if (!post || !post.hasOwnPage) return null;
   return post;
-}
+});
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPost(slug);
+  const post = await getPost(storedNewsSlug(decodeParam(slug)));
   if (!post) return { title: "یافت نشد" };
 
-  const title = post.metaTitle || post.title;
-  const description = post.metaDescription || post.lead;
-  const canonical = post.canonicalUrl || postUrl(post.slug);
-  const ogImage = post.ogImage?.url || post.homeImage?.url;
+  const { title, description } = newsMeta(post);
+  const canonical = newsCanonical(post.slug, post.canonicalUrl);
+  const ogImage = post.ogImage?.url || post.homeImage?.url || post.innerImage?.url;
 
   return {
     title,
     description,
     keywords: post.metaKeywords || undefined,
+    robots: { "max-image-preview": "large" },
     alternates: { canonical, ...rssAlternates },
     openGraph: {
       title,
@@ -87,10 +89,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function NewsPage({ params }: Params) {
   const { slug } = await params;
-  const post = await getPost(slug);
+  const post = await getPost(storedNewsSlug(decodeParam(slug)));
   if (!post) notFound();
-
-  const navItems = await getNavCategories();
 
   // related: same category (main or secondary) or shared tags, newest first
   const tagIds = post.tags.map((t) => t.tagId);
@@ -98,7 +98,7 @@ export default async function NewsPage({ params }: Params) {
     post.categoryId,
     ...post.categories.map((c) => c.categoryId),
   ];
-  const related = await db.post.findMany({
+  const relatedQuery = db.post.findMany({
     where: {
       id: { not: post.id },
       status: "PUBLISHED",
@@ -111,22 +111,27 @@ export default async function NewsPage({ params }: Params) {
     },
     orderBy: { publishedAt: "desc" },
     take: 4,
-    include: { category: true, homeImage: true },
+    select: {
+      id: true, slug: true, title: true, hasOwnPage: true, publishedAt: true,
+      homeImageAlt: true, homeImage: { select: { url: true } },
+      category: { select: { name: true, slug: true } },
+    },
   });
+  const [navItems, related] = await Promise.all([getNavCategories(), relatedQuery]);
 
   const image = post.innerImage ?? post.homeImage;
   const imageAlt = post.innerImage
     ? post.innerImageAlt || post.title
     : post.homeImageAlt || post.title;
   const publishedAt = new Date(post.publishedAt);
-  const canonical = post.canonicalUrl || postUrl(post.slug);
-  const ogImage = post.ogImage?.url || post.homeImage?.url;
+  const canonical = newsCanonical(post.slug, post.canonicalUrl);
+  const ogImage = post.ogImage?.url || post.homeImage?.url || post.innerImage?.url;
 
   const newsArticleLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
-    headline: post.metaTitle || post.title,
-    description: post.metaDescription || post.lead,
+    headline: post.title,
+    description: newsMeta(post).description,
     image: ogImage ? [absoluteUrl(ogImage)] : undefined,
     datePublished: publishedAt.toISOString(),
     dateModified: new Date(post.updatedAt).toISOString(),
@@ -135,7 +140,7 @@ export default async function NewsPage({ params }: Params) {
     keywords: post.metaKeywords
       ? post.metaKeywords.split(",").map((k) => k.trim())
       : post.tags.map((t) => t.tag.name),
-    author: { "@type": "Organization", name: siteName },
+    author: { "@type": "Organization", name: siteName, url: absoluteUrl("/about") },
     publisher: {
       "@type": "Organization",
       name: siteName,
@@ -337,7 +342,7 @@ export default async function NewsPage({ params }: Params) {
               {related.map((r) => (
                 <Link
                   key={r.id}
-                  href={r.hasOwnPage ? `/news/${r.slug}` : "#"}
+                  href={r.hasOwnPage ? newsPath(r.slug) : "#"}
                   className="group lift-on-hover bg-white border border-zinc-200 rounded-xl overflow-hidden"
                 >
                   <div className="relative aspect-video overflow-hidden bg-zinc-100">

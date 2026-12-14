@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin, isErrorResponse } from "@/lib/security";
 import { sanitizePostBody } from "@/lib/sanitize";
-import { slugify, uniqueSlug, uniqueTagSlug } from "@/lib/slug";
+import { uniqueSlug, uniqueTagSlug } from "@/lib/slug";
+import { editorialSlug } from "@/lib/newsroom/slug";
 import {
   dedupePlacements,
   resolveSections,
@@ -48,7 +49,9 @@ export async function PUT(req: Request, { params }: Ctx) {
   if (isErrorResponse(guard)) return guard.response;
 
   const { id } = await params;
-  const existing = await db.post.findUnique({ where: { id }, select: { id: true } });
+  const existing = await db.post.findUnique({
+    where: { id }, select: { id: true, slug: true, title: true, status: true },
+  });
   if (!existing) {
     return NextResponse.json(
       { ok: false, error: "پست یافت نشد" },
@@ -73,10 +76,7 @@ export async function PUT(req: Request, { params }: Ctx) {
     );
   }
 
-  const slug = await uniqueSlug(
-    input.slug?.trim() ? slugify(input.slug) : input.title,
-    id
-  );
+  const slug = await uniqueSlug(editorialSlug(existing, input), id);
   const cleanBody = sanitizePostBody(input.body);
 
   const post = await db.$transaction(async (tx) => {

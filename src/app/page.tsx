@@ -11,7 +11,7 @@ import LatestArticlesSection from "@/components/petro/latest-articles-section";
 import SiteFooter from "@/components/petro/site-footer";
 import BackToTop from "@/components/petro/back-to-top";
 import {
-  getHomeSectionPosts,
+  getHomeSections,
   getLatestPosts,
   getMostViewedPosts,
   getNavCategories,
@@ -89,19 +89,14 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [breaking, hero, videos, energy, economy, magazine, gallery, latest, mostViewed, navItems] =
+  const [sections, latest, mostViewed, navItems] =
     await Promise.all([
-      getHomeSectionPosts("breaking"),
-      getHomeSectionPosts("hero"),
-      getHomeSectionPosts("videos"),
-      getHomeSectionPosts("energy"),
-      getHomeSectionPosts("economy"),
-      getHomeSectionPosts("magazine"),
-      getHomeSectionPosts("gallery"),
+      getHomeSections(),
       getLatestPosts(4),
       getMostViewedPosts(5),
       getNavCategories(),
     ]);
+  const { breaking, hero, videos, energy, economy, magazine, gallery } = sections;
 
   // link "خواندن آخرین شماره" to the magazine category archive when it exists
   const magazineArchiveHref = navItems.some((i) => i.href === "/category/magazine")

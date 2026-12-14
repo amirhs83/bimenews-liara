@@ -30,7 +30,7 @@ export default function MultimediaSection({ items }: { items: HomePost[] }) {
             </h2>
           </div>
           <a
-            href="/category/reports"
+            href="/archive?section=gallery"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-zinc-600 hover:text-zinc-900 font-bold transition-colors group"
           >
             گالری کامل

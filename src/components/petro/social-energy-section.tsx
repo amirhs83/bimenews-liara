@@ -174,7 +174,7 @@ export default function SocialEnergySection({ items }: { items: HomePost[] }) {
                 </h2>
               </div>
               <a
-                href="/category/regulation"
+                href="/category/insurance-market"
                 className="inline-flex items-center gap-1 text-xs sm:text-sm text-zinc-600 hover:text-blue-700 mb-2 transition-colors group"
               >
                 <span className="hidden sm:inline">مشاهده همه</span>

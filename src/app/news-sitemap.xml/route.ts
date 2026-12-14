@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
 import { postUrl, siteName } from "@/lib/site";
+import { isSelfCanonical } from "@/lib/seo";
+import { deletedNewsSlugs } from "@/lib/deleted-news-slugs";
 
 export const dynamic = "force-dynamic";
 // News sitemaps must stay fresh: regenerate at most every 15 minutes.
@@ -21,7 +23,7 @@ function escapeXml(s: string): string {
  */
 export async function GET() {
   const since = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
-  let posts: { slug: string; title: string; publishedAt: Date }[] = [];
+  let posts: { slug: string; title: string; publishedAt: Date; canonicalUrl: string | null }[];
   try {
     posts = await db.post.findMany({
       where: {
@@ -30,17 +32,18 @@ export async function GET() {
         hasOwnPage: true,
       },
       orderBy: { publishedAt: "desc" },
-      take: 200,
-      select: { slug: true, title: true, publishedAt: true },
+      take: 1000,
+      select: { slug: true, title: true, publishedAt: true, canonicalUrl: true },
     });
   } catch {
-    posts = [];
+    return new Response(null, { status: 503, headers: { "Retry-After": "300", "Cache-Control": "no-store" } });
   }
 
   const urls = posts
+    .filter(p => !deletedNewsSlugs.has(p.slug) && isSelfCanonical(p))
     .map(
       (p) => `  <url>
-    <loc>${escapeXml(postUrl(p.slug))}</loc>
+    <loc>${escapeXml(new URL(postUrl(p.slug)).href)}</loc>
     <news:news>
       <news:publication>
         <news:name>${escapeXml(siteName)}</news:name>

@@ -4,6 +4,9 @@
 // Only PUBLISHED posts whose publishedAt is in the past are ever returned.
 
 import { db } from "./db";
+import { cache } from "react";
+import type { Prisma } from "@prisma/client";
+import { newsPath } from "./news-path";
 import { faDate, faTime, faDuration } from "./post-format";
 
 export interface HomePost {
@@ -24,8 +27,7 @@ export interface HomePost {
   videoDuration: string | null;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-function toHomePost(p: any): HomePost {
+function toHomePost(p: Prisma.PostGetPayload<{ select: typeof postSelect }>): HomePost {
   const publishedAt = new Date(p.publishedAt);
   return {
     id: p.id,
@@ -37,7 +39,7 @@ function toHomePost(p: any): HomePost {
     date: faDate(publishedAt),
     time: faTime(publishedAt),
     publishedAt: publishedAt.toISOString(),
-    href: p.hasOwnPage ? `/news/${p.slug}` : null,
+    href: p.hasOwnPage ? newsPath(p.slug) : null,
     imageUrl: p.homeImage?.url ?? undefined,
     imageAlt: p.homeImageAlt || p.title,
     videoUrl: p.videoUrl ?? null,
@@ -46,7 +48,9 @@ function toHomePost(p: any): HomePost {
   };
 }
 
-const postInclude = {
+const postSelect = {
+  id: true, slug: true, title: true, lead: true, kicker: true, publishedAt: true,
+  hasOwnPage: true, homeImageAlt: true, videoUrl: true, videoType: true, videoDuration: true,
   category: { select: { name: true, slug: true } },
   homeImage: { select: { url: true } },
 } as const;
@@ -56,21 +60,27 @@ const publishedWhere = () => ({
   publishedAt: { lte: new Date() },
 });
 
-/** Posts placed in a homepage section, ordered by their position. */
-export async function getHomeSectionPosts(key: string): Promise<HomePost[]> {
+/** Fetch the seven manually ordered sections together, without fetching article bodies. */
+export async function getHomeSections() {
+  const sections: Record<string, HomePost[]> = {
+    breaking: [], hero: [], videos: [], energy: [], economy: [], magazine: [], gallery: [],
+  };
   try {
     const placements = await db.sectionPlacement.findMany({
       where: {
-        section: { key },
+        section: { key: { in: Object.keys(sections) } },
         post: publishedWhere(),
       },
       orderBy: { position: "asc" },
-      include: { post: { include: postInclude } },
+      select: { section: { select: { key: true } }, post: { select: postSelect } },
     });
-    return placements.map((pl) => toHomePost(pl.post));
+    for (const { section, post } of placements) {
+      sections[section.key].push(toHomePost(post));
+    }
   } catch {
-    return [];
+    // Keep the existing offline fallback.
   }
+  return sections;
 }
 
 /** "آخرین مقالات" — automatic, newest first. */
@@ -80,7 +90,7 @@ export async function getLatestPosts(limit = 4): Promise<HomePost[]> {
       where: publishedWhere(),
       orderBy: { publishedAt: "desc" },
       take: limit,
-      include: postInclude,
+      select: postSelect,
     });
     return posts.map(toHomePost);
   } catch {
@@ -95,7 +105,7 @@ export async function getMostViewedPosts(limit = 5): Promise<HomePost[]> {
       where: publishedWhere(),
       orderBy: [{ views: "desc" }, { publishedAt: "desc" }],
       take: limit,
-      include: postInclude,
+      select: postSelect,
     });
     return posts.map(toHomePost);
   } catch {
@@ -110,16 +120,22 @@ export interface NavItem {
 }
 
 /** Navigation items: home + all categories (admin-managed order). */
-export async function getNavCategories(): Promise<NavItem[]> {
+// Request-scoped only. The header, loading state and footer share one ordered list.
+export const getPublicCategories = cache(async () => {
   try {
-    const cats = await db.category.findMany({
+    return await db.category.findMany({
       orderBy: [{ order: "asc" }, { name: "asc" }],
+      select: { id: true, slug: true, name: true },
     });
-    return [
-      { label: "صفحه اصلی", href: "/", hot: true },
-      ...cats.map((c) => ({ label: c.name, href: `/category/${c.slug}` })),
-    ];
   } catch {
-    return [{ label: "صفحه اصلی", href: "/", hot: true }];
+    return [];
   }
+});
+
+export async function getNavCategories(): Promise<NavItem[]> {
+  const cats = await getPublicCategories();
+  return [
+    { label: "صفحه اصلی", href: "/", hot: true },
+    ...cats.map((c) => ({ label: c.name, href: `/category/${c.slug}` })),
+  ];
 }

@@ -28,7 +28,7 @@ export default function EconomyNewsSection({ items, mostViewed }: Props) {
                 </div>
               </div>
               <a
-                href="/category/insurance-market"
+                href="/category/international"
                 className="inline-flex items-center gap-1 text-xs sm:text-sm text-zinc-600 hover:text-blue-700 mb-2 transition-colors group"
               >
                 همه اخبار

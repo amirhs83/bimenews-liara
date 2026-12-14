@@ -230,7 +230,7 @@ export default function CommodityTicker() {
               <div className="text-[10px] uppercase text-zinc-500 font-bold">
                 به‌روزرسانی
               </div>
-              <div className="text-xs font-bold text-zinc-800 tabular-nums">
+              <div className="text-xs font-bold text-zinc-800 tabular-nums" suppressHydrationWarning>
                 {toFaDigits(new Date().toLocaleTimeString("fa-IR"))}
               </div>
             </div>

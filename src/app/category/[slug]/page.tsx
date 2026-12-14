@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { cache } from "react";
+import { CATEGORY_SIZE as PAGE_SIZE, categoryMeta, categoryPath, pageNumber } from "@/lib/seo";
+import { newsPath } from "@/lib/news-path";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -16,35 +19,29 @@ import { ChevronLeft, ChevronRight, Clock, Tag, Newspaper } from "lucide-react";
 // category archives reflect the latest published content, cached briefly
 export const revalidate = 60;
 
-const PAGE_SIZE = 12;
-
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 };
 
-async function getCategory(rawSlug: string) {
-  const slug = decodeParam(rawSlug);
+const getCategory = cache(async (slug: string) => {
   return db.category.findUnique({ where: { slug } });
-}
+});
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
-  const category = await getCategory(slug);
+  const category = await getCategory(decodeParam(slug));
   if (!category) return { title: "یافت نشد" };
-  const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
-  const canonical = absoluteUrl(
-    page > 1 ? `/category/${category.slug}?page=${page}` : `/category/${category.slug}`
-  );
-  const title = page > 1 ? `${category.name} — صفحه ${page} | ${siteName}` : `${category.name} | ${siteName}`;
-  const description = `آرشیو اخبار و تحلیل‌های ${category.name} در ${siteName}`;
+  const page = pageNumber(sp.page);
+  if (!page) notFound();
+  const canonical = absoluteUrl(categoryPath(category.slug, page));
+  const { title, description } = categoryMeta(category, page);
   return {
     title,
     description,
     alternates: { canonical, ...rssAlternates },
-    robots: page > 1 ? { index: false, follow: true } : undefined,
     openGraph: {
-      title,
+      title: `${title} | ${siteName}`,
       description,
       url: canonical,
       siteName,
@@ -54,7 +51,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: `${title} | ${siteName}`,
       description,
       images: [absoluteUrl("/og-default.png")],
     },
@@ -63,10 +60,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function CategoryPage({ params, searchParams }: Props) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
-  const category = await getCategory(slug);
+  const category = await getCategory(decodeParam(slug));
   if (!category) notFound();
 
-  const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
+  const page = pageNumber(sp.page);
+  if (!page || (page - 1) * PAGE_SIZE > 2_147_483_647) notFound();
   const where = {
     OR: [
       { categoryId: category.id },
@@ -82,20 +80,25 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       orderBy: { publishedAt: "desc" },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
-      include: { category: true, homeImage: true },
+      select: {
+        id: true, slug: true, title: true, lead: true, hasOwnPage: true,
+        publishedAt: true, homeImageAlt: true, homeImage: { select: { url: true } },
+      },
     }),
     db.post.count({ where }),
     getNavCategories(),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (page > totalPages) notFound();
+  const { title, description } = categoryMeta(category, page);
 
   const collectionLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `${category.name} | ${siteName}`,
-    description: `آرشیو اخبار و تحلیل‌های ${category.name} در ${siteName}`,
-    url: absoluteUrl(`/category/${category.slug}`),
+    name: `${title} | ${siteName}`,
+    description,
+    url: absoluteUrl(categoryPath(category.slug, page)),
     isPartOf: { "@type": "WebSite", name: siteName, url: siteUrl },
   };
 
@@ -157,7 +160,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 {posts.map((post) => (
                   <Link
                     key={post.id}
-                    href={post.hasOwnPage ? `/news/${post.slug}` : "#"}
+                    href={post.hasOwnPage ? newsPath(post.slug) : "#"}
                     className="group lift-on-hover bg-white border border-zinc-200 rounded-xl overflow-hidden"
                   >
                     <div className="relative aspect-video overflow-hidden bg-zinc-100">
@@ -202,7 +205,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                 <div className="flex items-center justify-center gap-2 mt-8">
                   {page > 1 && (
                     <Link
-                      href={`/category/${category.slug}?page=${page - 1}`}
+                      href={categoryPath(category.slug, page - 1)}
+                      rel="prev"
                       className="inline-flex items-center gap-1 text-sm bg-white border border-zinc-300 hover:border-blue-500 hover:text-blue-700 rounded-lg px-4 py-2 transition-colors"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -214,7 +218,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                   </span>
                   {page < totalPages && (
                     <Link
-                      href={`/category/${category.slug}?page=${page + 1}`}
+                      href={categoryPath(category.slug, page + 1)}
+                      rel="next"
                       className="inline-flex items-center gap-1 text-sm bg-white border border-zinc-300 hover:border-blue-500 hover:text-blue-700 rounded-lg px-4 py-2 transition-colors"
                     >
                       قدیمی‌تر

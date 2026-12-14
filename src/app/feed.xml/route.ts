@@ -14,7 +14,10 @@ function escapeXml(s: string): string {
 }
 
 export async function GET() {
-  let posts: Awaited<ReturnType<typeof db.post.findMany>> = [];
+  let posts: {
+    slug: string; title: string; lead: string; publishedAt: Date;
+    category: { name: string }; categories: { category: { name: string } }[];
+  }[];
   try {
     posts = await db.post.findMany({
       where: {
@@ -24,13 +27,14 @@ export async function GET() {
       },
       orderBy: { publishedAt: "desc" },
       take: 50,
-      include: {
-        category: true,
-        categories: { include: { category: { select: { name: true } } } },
+      select: {
+        slug: true, title: true, lead: true, publishedAt: true,
+        category: { select: { name: true } },
+        categories: { select: { category: { select: { name: true } } } },
       },
     });
   } catch {
-    posts = [];
+    return new Response(null, { status: 503, headers: { "Retry-After": "300", "Cache-Control": "no-store" } });
   }
 
   const items = posts
@@ -43,7 +47,7 @@ export async function GET() {
       return `    <item>
       <title>${escapeXml(p.title)}</title>
       <link>${escapeXml(link)}</link>
-      <guid isPermaLink="true">${escapeXml(link)}</guid>
+      <guid isPermaLink="true">${escapeXml(absoluteUrl(`/news/${p.slug}`))}</guid>
       <description>${escapeXml(p.lead)}</description>
       <pubDate>${new Date(p.publishedAt).toUTCString()}</pubDate>
 ${categories.map((name) => `      <category>${escapeXml(name)}</category>`).join("\n")}

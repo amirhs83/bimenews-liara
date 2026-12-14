@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { archivePath, categoryMeta, categoryPath, isSelfCanonical, newsCanonical, newsMeta, pageNumber } from "../src/lib/seo";
+import { absoluteUrl, postUrl, siteName } from "../src/lib/site";
+import { newsPath, storedNewsSlug, legacyNewsRedirect } from "../src/lib/news-path";
+import { generatedNewsSlug, editorialSlug, unusableNewsSlug } from "../src/lib/newsroom/slug";
+import { draftFields, parsePayload } from "../src/lib/newsroom/protocol";
+import { recordView } from "../src/lib/record-view";
+
+test("the first page has one URL and paginated gallery links keep the filter", () => {
+  assert.equal(archivePath(1), "/archive");
+  assert.equal(archivePath(1, true), "/archive?section=gallery");
+  assert.equal(archivePath(2, true), "/archive?section=gallery&page=2");
+  assert.equal(categoryPath("international", 1), "/category/international");
+  assert.equal(categoryPath("international", 2), "/category/international?page=2");
+  assert.equal(pageNumber(undefined), 1);
+  assert.equal(pageNumber("2"), 2);
+  for (const bad of ["0", "1.5", "2x", "-1", "9007199254740992", ["2", "3"]]) {
+    assert.equal(pageNumber(bad), null);
+  }
+});
+
+test("category title gets the brand only from the layout and each page has its own description", () => {
+  const cat = { slug: "insurance-market", name: "بازار" };
+  assert.equal(categoryMeta(cat, 1).title, "اخبار بازار بیمه ایران");
+  assert.ok(!categoryMeta(cat, 2).title.includes(siteName));
+  assert.notEqual(categoryMeta(cat, 1).description, categoryMeta(cat, 2).description);
+  assert.equal(categoryMeta({ slug: "custom", name: "تحلیل" }, 1).title, "تحلیل");
+});
+
+test("editor's metadata wins and automatic previews leave the editorial content alone", () => {
+  const post = { title: "تیتر خبری ".repeat(18), lead: "متن لید ".repeat(40) };
+  const meta = newsMeta(post);
+  assert.ok(meta.title.length <= 71 && meta.description.length <= 166);
+  assert.ok(post.title.length > 100 && post.lead.length > 200);
+  assert.equal(newsMeta({ title: "نتیجه آزمون", lead: "توضیح کوتاه" }).description, "نتیجه آزمون — توضیح کوتاه");
+  assert.ok(!newsMeta({ title: "عنوان ".repeat(11) + "و نکته باقیمانده", lead: "" }).title.endsWith(" و…"));
+  assert.deepEqual(newsMeta({ ...post, metaTitle: "عنوان دستی | " + siteName, metaDescription: "خلاصه دستی" }),
+    { title: "عنوان دستی", description: "خلاصه دستی" });
+});
+
+test("keep legacy URLs resolvable without renaming stored news or changing other URLs", () => {
+  for (const slug of ["شرکت-های-بیمه-اتکایی-در-ژاپن-nw9", "مونیخ-ری-در-سال-۲۰۲۷-nw7"]) {
+    const old = storedNewsSlug(slug);
+    assert.notEqual(old, slug);
+    assert.equal(legacyNewsRedirect(old), slug);
+    assert.equal(legacyNewsRedirect(slug), undefined);
+    assert.equal(newsPath(old), "/news/" + slug);
+    assert.equal(postUrl(old), absoluteUrl("/news/" + slug));
+    assert.equal(decodeURI(newsCanonical(old, newsPath(old))), postUrl(old));
+    assert.equal(decodeURI(newsCanonical(old, "/news/" + old)), postUrl(old));
+    assert.ok(unusableNewsSlug(old));
+  }
+  assert.equal(newsPath("عادی"), "/news/عادی");
+  assert.ok(isSelfCanonical({ slug: "عادی", canonicalUrl: "/news/عادی" }));
+  assert.ok(!isSelfCanonical({ slug: "عادی", canonicalUrl: "https://source.example/article" }));
+});
+
+test("reject translation and photo boilerplate as slugs without rejecting the draft", () => {
+  const title = "لطفا تیتر انگلیسی مورد نظر خود را برای ترجمه ارسال کنید";
+  const draft = (headline: string, slug?: string) => draftFields(parsePayload({
+    post: { title: headline, seo: { slug }, content_text: "متن" }, meta: { newsroom_id: 23 },
+  }), "cat", new Date(0));
+  const result = draft(title);
+  assert.equal(result.status, "DRAFT");
+  assert.equal(result.slug, "news-nw23");
+  assert.equal(draft("خبر نهایی", "خرید-حقوق-نشر-باز-شدن-در-برگه-جدید").slug, "خبر-نهایی-nw23");
+  assert.equal(draft("خبر نهایی", "editor-selected").slug, "editor-selected");
+  assert.equal(generatedNewsSlug("عکس جدید از بیمه ایران", "23"), "عکس-جدید-از-بیمه-ایران-nw23");
+  assert.equal(editorialSlug(result, { title: "خبر نهایی", slug: result.slug }), "خبر-نهایی-nw23");
+  const auto = draft("نسخه اولیه");
+  const input = { title: "خبر نهایی", slug: auto.slug };
+  assert.equal(editorialSlug(auto, input), "خبر-نهایی-nw23");
+  assert.equal(editorialSlug(auto, { ...input, slug: "custom" }), "custom");
+  assert.equal(editorialSlug({ ...auto, status: "PUBLISHED" }, input), auto.slug);
+});
+
+test("deduplicated visits do not write, and a concurrent edit keeps its newer timestamp", async () => {
+  const original = new Date(1000), edited = new Date(2000);
+  let current = { id: "p", views: 41, updatedAt: original };
+  let attempts = 0;
+  const posts = {
+    async findFirst() { return { ...current }; },
+    async updateManyAndReturn({ where, data }) {
+      attempts++;
+      if (attempts === 1) current = { ...current, updatedAt: edited };
+      assert.equal(where.id, current.id);
+      assert.equal(where.status, "PUBLISHED");
+      assert.equal(where.hasOwnPage, true);
+      assert.equal(where.slug, "slug");
+      assert.deepEqual(data, { views: { increment: 1 }, updatedAt: where.updatedAt });
+      if (where.updatedAt !== current.updatedAt) return [];
+      current.views++;
+      return [{ views: current.views }];
+    },
+  } as unknown as Parameters<typeof recordView>[0];
+  assert.deepEqual(await recordView(posts, "slug", () => false), { views: 41, counted: false });
+  assert.equal(attempts, 0);
+  assert.deepEqual(await recordView(posts, "slug", () => true), { views: 42, counted: true });
+  assert.equal(attempts, 2);
+  assert.equal(current.updatedAt, edited);
+});

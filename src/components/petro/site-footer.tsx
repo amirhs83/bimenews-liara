@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { socialLinks } from "@/lib/news-data";
-import { db } from "@/lib/db";
+import { getPublicCategories } from "@/lib/home-data";
 import { Mail, Phone, MapPin, ArrowLeft, Send } from "lucide-react";
 
 function SocialIcon({ name, className = "w-4 h-4" }: { name: string; className?: string }) {
@@ -41,15 +41,7 @@ function SocialIcon({ name, className = "w-4 h-4" }: { name: string; className?:
 }
 
 export default async function SiteFooter() {
-  let footerCategories: any[] = [];
-  try {
-    footerCategories = await db.category.findMany({
-      orderBy: [{ order: "asc" }, { name: "asc" }],
-      take: 10,
-    });
-  } catch {
-    // Build-time / offline fallback
-  }
+  const footerCategories = (await getPublicCategories()).slice(0, 10);
 
   return (
     <footer className="mt-auto bg-[var(--header-footer-bg)] text-zinc-300 border-t-4 border-blue-700 relative overflow-hidden">

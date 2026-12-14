@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { sanitizePostBody } from "../sanitize";
 import { slugify } from "../slugify";
+import { generatedNewsSlug, unusableNewsSlug } from "./slug";
 
 export class NewsroomError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -66,7 +67,8 @@ export function draftFields(payload: NewsroomPayload, categoryId: string, now: D
   if (p.seo?.slug && !requestedSlug) throw new NewsroomError(422, "نامک خبر نامعتبر است");
   return {
     id: newsroomPostId(payload),
-    slug: requestedSlug || `${slugify(p.title) || "news"}-nw${payload.meta.newsroom_id}`,
+    slug: requestedSlug && !unusableNewsSlug(requestedSlug)
+      ? requestedSlug : generatedNewsSlug(p.title, String(payload.meta.newsroom_id)),
     title: p.title, body, lead: p.lead || "", categoryId,
     status: "DRAFT" as const,
     publishedAt: now,

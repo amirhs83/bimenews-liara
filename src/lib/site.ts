@@ -1,3 +1,5 @@
+import { newsPath } from "./news-path";
+
 // Site-wide constants used for SEO, canonical URLs and absolute links.
 // Brand is configurable via env so the same codebase can power any news site.
 
@@ -23,7 +25,7 @@ export function absoluteUrl(path: string): string {
 }
 
 export function postUrl(slug: string): string {
-  return `${siteUrl}/news/${slug}`;
+  return absoluteUrl(newsPath(slug));
 }
 
 /** RSS feed link for metadata.alternates.types — pages that set their own

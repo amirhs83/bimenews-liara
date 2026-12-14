@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { slugify } from "./slugify";
+import { storedNewsSlug } from "./news-path";
 
 export { slugify };
 
@@ -16,7 +17,8 @@ export async function uniqueSlug(
       where: { slug: candidate },
       select: { id: true },
     });
-    if (!existing || existing.id === excludePostId) return candidate;
+    if (existing && existing.id === excludePostId) return candidate;
+    if (!existing && storedNewsSlug(candidate) === candidate) return candidate;
     candidate = `${root}-${i}`;
   }
 }
