@@ -81,13 +81,15 @@ export function normalizeFa(input: string): string {
   );
 }
 
+const tehranClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Tehran",
+  hourCycle: "h23",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
 export function tehranMinutes(date: Date = new Date()): number {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Tehran",
-    hourCycle: "h23",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).formatToParts(date);
+  const parts = tehranClock.formatToParts(date);
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((p) => p.type === type)?.value ?? "0");
   return get("hour") * 60 + get("minute");
@@ -172,6 +174,7 @@ export function buildPrices(
 }
 
 let cache: { payload: PricesPayload; at: number } | null = null;
+let pendingRefresh: Promise<PricesPayload | null> | null = null;
 let lastFailureAt = 0;
 const FAILURE_RETRY_BACKOFF_MS = 5 * 60_000;
 
@@ -215,6 +218,14 @@ async function fetchFromUpstream(
   }
 }
 
+function refreshPrices(now: number, marketOpen: boolean): Promise<PricesPayload | null> {
+  // Share the in-flight response when multiple requests miss the snapshot.
+  pendingRefresh ??= fetchFromUpstream(now, marketOpen, !marketOpen).finally(() => {
+    pendingRefresh = null;
+  });
+  return pendingRefresh;
+}
+
 export async function getPrices(): Promise<PricesPayload> {
   const now = Date.now();
   const marketOpen = isMarketOpen(new Date(now));
@@ -232,15 +243,15 @@ export async function getPrices(): Promise<PricesPayload> {
       return { ...cache.payload, stale: true, marketOpen };
     }
     if (now - lastFailureAt >= FAILURE_RETRY_BACKOFF_MS) {
-      const seeded = await fetchFromUpstream(now, marketOpen, true);
-      if (seeded) return seeded;
+      const seeded = await refreshPrices(now, marketOpen);
+      if (seeded) return { ...seeded, stale: true, marketOpen };
       lastFailureAt = now;
     }
     if (cache) return { ...cache.payload, stale: true, marketOpen };
     return emptyPayload(marketOpen);
   }
 
-  const fresh = await fetchFromUpstream(now, marketOpen, false);
-  if (fresh) return fresh;
+  const fresh = await refreshPrices(now, marketOpen);
+  if (fresh) return { ...fresh, stale: false, marketOpen };
   return cache ? { ...cache.payload, stale: true, marketOpen } : emptyPayload(marketOpen);
 }
