@@ -122,26 +122,57 @@ export default function CommodityTicker() {
   };
 
   useEffect(() => {
-    let active = true;
+    let timer: number | undefined;
+    let pending: AbortController | undefined;
+
     const load = async () => {
+      if (document.hidden || pending) return;
+      const request = new AbortController();
+      pending = request;
+      // Allow the price service its 20s timeout plus network time.
+      const timeout = window.setTimeout(() => request.abort(), 25_000);
       try {
-        const res = await fetch("/api/prices", { cache: "no-store" });
+        const res = await fetch("/api/prices", {
+          cache: "no-store",
+          signal: request.signal,
+        });
         if (!res.ok) return;
         const data = await res.json();
-        if (active && Array.isArray(data?.prices) && data.prices.length > 0) {
+        if (request.signal.aborted) return;
+        if (Array.isArray(data?.prices) && data.prices.length > 0) {
           setPrices(data.prices);
         }
       } catch {
-        // network error -> keep the last displayed data
+        // Keep the latest prices if the request fails or is cancelled.
+      } finally {
+        window.clearTimeout(timeout);
+        if (pending === request) pending = undefined;
       }
     };
-    load();
-    const t = setInterval(load, POLL_INTERVAL_MS);
-    return () => {
-      active = false;
-      clearInterval(t);
+
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+      pending?.abort();
+      pending = undefined;
     };
-  }, []);
+    const sync = () => {
+      if (document.hidden) return stop();
+      if (timer !== undefined) return;
+      timer = window.setInterval(load, POLL_INTERVAL_MS);
+      void load();
+    };
+
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("pagehide", stop);
+    window.addEventListener("pageshow", sync);
+    sync();
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("pagehide", stop);
+      window.removeEventListener("pageshow", sync);
+      stop();
+    };  }, []);
 
   const display = [...prices, ...prices];
 
