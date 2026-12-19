@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { notifyHomeChanged } from "@/components/petro/home-refresh";
 import PostPicker, { type PostSummary } from "@/components/admin/post-picker";
 import { homeSectionLabel } from "@/components/admin/home-section-label";
 import { Loader2, Plus, Save, X } from "lucide-react";
@@ -23,7 +24,7 @@ export default function SectionsPage() {
 
   const load = useCallback(() => {
     setLoading(true);
-    fetch("/api/admin/sections")
+    fetch("/api/admin/sections", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         const items = d.items ?? [];
@@ -85,6 +86,7 @@ export default function SectionsPage() {
       });
       const d = await res.json().catch(() => null);
       if (!res.ok || !d?.ok) throw new Error(d?.error ?? "ذخیره ناموفق بود");
+      notifyHomeChanged();
       toast.success("چیدمان ذخیره شد");
       setDirty((dd) => ({ ...dd, [key]: false }));
       load();

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { notifyHomeChanged } from "@/components/petro/home-refresh";
 import {
   PlusCircle,
   Search,
@@ -70,6 +71,7 @@ export default function PostsListPage() {
       const res = await fetch(`/api/admin/posts/${deleting.id}`, { method: "DELETE" });
       const d = await res.json().catch(() => null);
       if (!res.ok || !d?.ok) throw new Error(d?.error ?? "حذف ناموفق بود");
+      notifyHomeChanged();
       toast.success("پست حذف شد");
       setDeleting(null);
       load();
@@ -186,6 +188,7 @@ export default function PostsListPage() {
                     </span>
                     <span className="tabular-nums">
                       {new Date(p.publishedAt).toLocaleString("fa-IR", {
+                        timeZone: "Asia/Tehran",
                         dateStyle: "short",
                         timeStyle: "short",
                       })}

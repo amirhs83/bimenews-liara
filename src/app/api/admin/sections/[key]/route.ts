@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin, isErrorResponse } from "@/lib/security";
 import { sectionPlacementsSchema } from "@/lib/validators";
@@ -67,6 +68,7 @@ export async function PUT(req: Request, { params }: Ctx) {
     }),
   ]);
 
+  revalidatePath("/");
   const updated = await db.homeSection.findUnique({
     where: { key },
     include: {

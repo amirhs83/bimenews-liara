@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireAdmin, isErrorResponse } from "@/lib/security";
@@ -118,6 +119,7 @@ export async function POST(req: Request) {
     return created;
   });
 
+  revalidatePath("/");
   return NextResponse.json(
     { ok: true, id: post.id, slug: post.slug },
     { status: 201 }

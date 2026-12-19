@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireAdmin, isErrorResponse } from "@/lib/security";
 import { sanitizePostBody } from "@/lib/sanitize";
@@ -108,6 +109,7 @@ export async function PUT(req: Request, { params }: Ctx) {
     return updated;
   });
 
+  revalidatePath("/");
   return NextResponse.json({ ok: true, id: post.id, slug: post.slug });
 }
 
@@ -126,5 +128,6 @@ export async function DELETE(req: Request, { params }: Ctx) {
 
   // placements + tag links cascade via schema; media library items are kept
   await db.post.delete({ where: { id } });
+  revalidatePath("/");
   return NextResponse.json({ ok: true });
 }

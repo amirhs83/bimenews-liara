@@ -4,20 +4,24 @@ export function faDigits(s: string | number): string {
   return String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]);
 }
 
+const date = new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran" });
+const time = new Intl.DateTimeFormat("fa-IR", {
+  timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+const longDate = new Intl.DateTimeFormat("fa-IR", {
+  timeZone: "Asia/Tehran", day: "numeric", month: "long", year: "numeric",
+});
+
 export function faDate(d: Date): string {
-  return d.toLocaleDateString("fa-IR");
+  return date.format(d);
 }
 
 export function faTime(d: Date): string {
-  return d.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+  return time.format(d);
 }
 
 export function faDateLong(d: Date): string {
-  return d.toLocaleDateString("fa-IR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  return longDate.format(d);
 }
 
 export function faViews(n: number): string {

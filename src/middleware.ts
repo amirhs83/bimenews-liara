@@ -39,6 +39,14 @@ function newsSlugOf(pathname: string): string | null {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  // The homepage order can change at any time, even without a new build.
+  if (pathname === "/" && (req.method === "GET" || req.method === "HEAD")) {
+    const response = NextResponse.next();
+    response.headers.set("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
+    response.headers.set("CDN-Cache-Control", "no-store");
+    return response;
+  }
+
   // Permanently deleted news posts -> 410 Gone
   const slug = newsSlugOf(pathname);
   if (slug && (deletedNewsSlugs.has(slug) || deletedNewsSlugs.has(storedNewsSlug(slug)))) {
@@ -104,5 +112,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/news/:path*", "/category/:slug", "/archive", "/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/", "/news/:path*", "/category/:slug", "/archive", "/admin/:path*", "/api/admin/:path*"],
 };

@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { publicationIso, tehranInput } from "@/lib/editorial-time";
+import { notifyHomeChanged } from "@/components/petro/home-refresh";
 import { toast } from "sonner";
 import RichTextEditor from "@/components/admin/editor/rich-text-editor";
 import MediaPicker from "@/components/admin/media-picker";
@@ -26,6 +28,7 @@ export interface PostFormInitial {
   hasOwnPage: boolean;
   status: "DRAFT" | "SCHEDULED" | "PUBLISHED";
   publishedAtLocal: string;
+  originalPublishedAt?: string;
   categoryId: string; // main category
   categoryIds: string[]; // all ticked categories (includes main)
   tags: string[];
@@ -183,11 +186,7 @@ export default function PostForm({
   // default publish time = now (once, for new posts)
   useEffect(() => {
     if (!initial && !form.publishedAtLocal) {
-      const d = new Date();
-      const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 16);
-      set("publishedAtLocal", local);
+      set("publishedAtLocal", tehranInput(new Date()));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -234,7 +233,7 @@ export default function PostForm({
     return true;
   }
 
-  function buildPayload(mode: "strict" | "force") {
+  function buildPayload(mode: "strict" | "force", publishedAt: string) {
     const placements = Object.entries(form.placements)
       .filter((entry): entry is [string, number] => typeof entry[1] === "number")
       .map(([sectionKey, position]) => ({ sectionKey, position }));
@@ -252,7 +251,7 @@ export default function PostForm({
       slug: form.slug || null,
       hasOwnPage: form.hasOwnPage,
       status: form.status,
-      publishedAt: new Date(form.publishedAtLocal).toISOString(),
+      publishedAt,
       categoryId: form.categoryId,
       categories: form.categoryIds,
       tags: form.tags,
@@ -274,6 +273,12 @@ export default function PostForm({
   }
 
   async function submit(mode: "strict" | "force") {
+    const publishedAt = publicationIso(form.publishedAtLocal, initial?.originalPublishedAt);
+    if (!publishedAt) {
+      setTab("content");
+      setErrors(e => ({ ...e, publishedAt: "تاریخ و ساعت انتشار به وقت ایران معتبر نیست" }));
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch(
@@ -281,7 +286,7 @@ export default function PostForm({
         {
           method: postId ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(buildPayload(mode)),
+          body: JSON.stringify(buildPayload(mode, publishedAt)),
         }
       );
       const data = await res.json().catch(() => null);
@@ -294,6 +299,7 @@ export default function PostForm({
         toast.error(data?.error ?? "ذخیره پست ناموفق بود");
         return;
       }
+      notifyHomeChanged();
       toast.success(postId ? "پست به‌روزرسانی شد" : "پست ایجاد شد");
       setConflicts(null);
       router.push("/admin/posts");
@@ -580,6 +586,7 @@ export default function PostForm({
               <Field label="تاریخ و ساعت انتشار" required error={errors.publishedAt}>
                 <Input
                   type="datetime-local"
+                  title="تاریخ و ساعت انتشار به وقت ایران"
                   dir="ltr"
                   value={form.publishedAtLocal}
                   onChange={(e) => set("publishedAtLocal", e.target.value)}

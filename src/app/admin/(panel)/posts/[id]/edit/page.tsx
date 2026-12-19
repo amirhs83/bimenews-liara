@@ -4,13 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import PostForm, { type PostFormInitial } from "@/components/admin/post-form";
 import { Loader2 } from "lucide-react";
-
-function toLocalInput(iso: string): string {
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 16);
-}
+import { tehranInput } from "@/lib/editorial-time";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function mapPost(p: any): PostFormInitial {
@@ -22,7 +16,8 @@ function mapPost(p: any): PostFormInitial {
     slug: p.slug,
     hasOwnPage: p.hasOwnPage,
     status: p.status,
-    publishedAtLocal: toLocalInput(p.publishedAt),
+    publishedAtLocal: tehranInput(new Date(p.publishedAt)),
+    originalPublishedAt: p.publishedAt,
     categoryId: p.categoryId,
     categoryIds:
       p.categories && p.categories.length > 0

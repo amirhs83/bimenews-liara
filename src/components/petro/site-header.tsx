@@ -22,6 +22,7 @@ export default function SiteHeader({ navItems }: { navItems?: NavItem[] }) {
   // Compute date string on each render to avoid hydration mismatch
   const today = new Date();
   const dateStr = today.toLocaleDateString("fa-IR", {
+    timeZone: "Asia/Tehran",
     weekday: "long",
     year: "numeric",
     month: "long",

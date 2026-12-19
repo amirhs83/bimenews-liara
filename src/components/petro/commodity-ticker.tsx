@@ -262,7 +262,7 @@ export default function CommodityTicker() {
                 به‌روزرسانی
               </div>
               <div className="text-xs font-bold text-zinc-800 tabular-nums" suppressHydrationWarning>
-                {toFaDigits(new Date().toLocaleTimeString("fa-IR"))}
+                {toFaDigits(new Date().toLocaleTimeString("fa-IR", { timeZone: "Asia/Tehran" }))}
               </div>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SiteHeader from "@/components/petro/site-header";
+import HomeRefresh from "@/components/petro/home-refresh";
 import CommodityTicker from "@/components/petro/commodity-ticker";
 import TopNewsStrip from "@/components/petro/top-news-strip";
 import MagazineSection from "@/components/petro/magazine-section";
@@ -25,8 +26,8 @@ import {
   siteUrl,
 } from "@/lib/site";
 
-// homepage reflects the latest published content, cached briefly
-export const revalidate = 60;
+// Evaluate publication times and editorial positions on each homepage request.
+export const dynamic = "force-dynamic";
 
 const orgJsonLd = {
   "@context": "https://schema.org",
@@ -113,6 +114,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
+      <HomeRefresh />
       <SiteHeader navItems={navItems} />
       <CommodityTicker />
       <main className="flex-1">
