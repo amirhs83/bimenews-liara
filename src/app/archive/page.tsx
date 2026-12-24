@@ -15,29 +15,26 @@ import BackToTop from "@/components/petro/back-to-top";
 import SmartImage from "@/components/petro/smart-image";
 
 export const revalidate = 60;
-type Props = { searchParams: Promise<{ page?: string | string[]; section?: string | string[] }> };
+type Props = { searchParams: Promise<{ page?: string | string[] }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { page: rawPage, section } = await searchParams;
+  const { page: rawPage } = await searchParams;
   const page = pageNumber(rawPage);
   if (!page) notFound();
-  const gallery = section === "gallery";
   return {
-    ...listingMeta(gallery ? "گالری" : "آرشیو آخرین خبرها",
-      gallery ? "آرشیو خبرهای بخش گالری بیمه نیوز" : "همهٔ خبرهای منتشرشدهٔ بیمه نیوز، از جدیدترین به قدیمی‌ترین", page),
-    alternates: { canonical: absoluteUrl(archivePath(page, gallery)) },
+    ...listingMeta("آرشیو آخرین خبرها",
+      "همهٔ خبرهای منتشرشدهٔ بیمه نیوز، از جدیدترین به قدیمی‌ترین", page),
+    alternates: { canonical: absoluteUrl(archivePath(page)) },
   };
 }
 
 export default async function ArchivePage({ searchParams }: Props) {
-  const { page: rawPage, section } = await searchParams;
+  const { page: rawPage } = await searchParams;
   const page = pageNumber(rawPage);
   if (!page) notFound();
-  const gallery = section === "gallery";
-  const pageUrl = (n: number) => archivePath(n, gallery);
+  const pageUrl = archivePath;
   const where = {
     status: "PUBLISHED" as const, publishedAt: { lte: new Date() },
-    ...(gallery ? { placements: { some: { section: { key: "gallery" } } } } : {}),
   };
   const total = await db.post.count({ where });
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -67,7 +64,7 @@ export default async function ArchivePage({ searchParams }: Props) {
       <CommodityTicker />
       <main className="flex-1 bg-white" dir="rtl">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          <h1 className="text-xl sm:text-2xl font-bold text-right border-b-2 border-[#08328c] pb-3 mb-2">{gallery ? "گالری" : "آرشیو آخرین خبرها"}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-right border-b-2 border-[#08328c] pb-3 mb-2">آرشیو آخرین خبرها</h1>
           {posts.length === 0 ? (
             <p className="text-center text-sm text-zinc-500 py-12">هنوز خبری منتشر نشده است.</p>
           ) : (

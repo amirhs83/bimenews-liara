@@ -7,10 +7,9 @@ import { generatedNewsSlug, editorialSlug, unusableNewsSlug } from "../src/lib/n
 import { draftFields, parsePayload } from "../src/lib/newsroom/protocol";
 import { recordView } from "../src/lib/record-view";
 
-test("the first page has one URL and paginated gallery links keep the filter", () => {
+test("the archive and category first pages have one URL", () => {
   assert.equal(archivePath(1), "/archive");
-  assert.equal(archivePath(1, true), "/archive?section=gallery");
-  assert.equal(archivePath(2, true), "/archive?section=gallery&page=2");
+  assert.equal(archivePath(2), "/archive?page=2");
   assert.equal(categoryPath("international", 1), "/category/international");
   assert.equal(categoryPath("international", 2), "/category/international?page=2");
   assert.equal(pageNumber(undefined), 1);

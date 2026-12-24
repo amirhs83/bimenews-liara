@@ -7,7 +7,6 @@ import MagazineSection from "@/components/petro/magazine-section";
 import LatestVideosSection from "@/components/petro/latest-videos-section";
 import SocialEnergySection from "@/components/petro/social-energy-section";
 import EconomyNewsSection from "@/components/petro/economy-news-section";
-import MultimediaSection from "@/components/petro/multimedia-section";
 import LatestArticlesSection from "@/components/petro/latest-articles-section";
 import SiteFooter from "@/components/petro/site-footer";
 import BackToTop from "@/components/petro/back-to-top";
@@ -97,7 +96,7 @@ export default async function Home() {
       getMostViewedPosts(5),
       getNavCategories(),
     ]);
-  const { breaking, hero, videos, energy, economy, magazine, gallery } = sections;
+  const { breaking, hero, videos, energy, economy, magazine } = sections;
 
   // link "خواندن آخرین شماره" to the magazine category archive when it exists
   const magazineArchiveHref = navItems.some((i) => i.href === "/category/magazine")
@@ -124,7 +123,6 @@ export default async function Home() {
         <LatestVideosSection videos={videos} />
         <SocialEnergySection items={energy} />
         <EconomyNewsSection items={economy} mostViewed={mostViewed} />
-        <MultimediaSection items={gallery} />
         <LatestArticlesSection items={latest} />
       </main>
       <SiteFooter />

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const published = { status: "PUBLISHED" as const, publishedAt: { lte: new Date() } };
   // Propagate fetch failures rather than serving a successful, truncated sitemap.
-  const [posts, categories, galleryCount] = await Promise.all([
+  const [posts, categories] = await Promise.all([
     db.post.findMany({
       where: published,
       orderBy: { publishedAt: "desc" },
@@ -21,7 +21,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
     }),
     db.category.findMany({ select: { id: true, slug: true } }),
-    db.post.count({ where: { ...published, placements: { some: { section: { key: "gallery" } } } } }),
   ]);
 
   const counts = new Map<string, number>();
@@ -47,7 +46,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   };
   addPages(posts.length, ARCHIVE_SIZE, n => archivePath(n));
-  if (galleryCount) addPages(galleryCount, ARCHIVE_SIZE, n => archivePath(n, true));
   for (const category of categories) {
     if (category.slug === "regulation" || category.slug === "reports") continue;
     addPages(counts.get(category.id) ?? 0, CATEGORY_SIZE, n => categoryPath(category.slug, n));

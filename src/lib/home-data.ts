@@ -60,10 +60,10 @@ const publishedWhere = () => ({
   publishedAt: { lte: new Date() },
 });
 
-/** Fetch the seven manually ordered sections together, without fetching article bodies. */
+/** Fetch the visible homepage sections together, without fetching article bodies. */
 export async function getHomeSections() {
   const sections: Record<string, HomePost[]> = {
-    breaking: [], hero: [], videos: [], energy: [], economy: [], magazine: [], gallery: [],
+    breaking: [], hero: [], videos: [], energy: [], economy: [], magazine: [],
   };
   try {
     const placements = await db.sectionPlacement.findMany({
@@ -119,11 +119,12 @@ export interface NavItem {
   hot?: boolean;
 }
 
-/** Navigation items: home + all categories (admin-managed order). */
+/** Navigation items: home and public categories in admin-managed order. */
 // Request-scoped only. The header, loading state and footer share one ordered list.
 export const getPublicCategories = cache(async () => {
   try {
     return await db.category.findMany({
+      where: { slug: { not: "reports" } },
       orderBy: [{ order: "asc" }, { name: "asc" }],
       select: { id: true, slug: true, name: true },
     });

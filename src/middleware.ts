@@ -59,9 +59,15 @@ export async function middleware(req: NextRequest) {
     const alias = slug && legacyNewsRedirect(slug);
     if (alias) target.pathname = `/news/${alias}`;
     if (pathname === "/category/regulation") target.pathname = "/category/insurance-market";
-    if (pathname === "/category/reports") {
+    const galleryArchive = pathname === "/archive" && target.searchParams.getAll("section").includes("gallery");
+    if (pathname === "/category/reports" || galleryArchive) {
       target.pathname = "/archive";
-      target.searchParams.set("section", "gallery");
+      target.searchParams.delete("section");
+      target.searchParams.delete("page");
+      // Avoid retaining the redirect if the gallery is restored later.
+      const response = NextResponse.redirect(target, 307);
+      response.headers.set("Cache-Control", "no-store");
+      return response;
     }
     if (listing && target.searchParams.getAll("page").length === 1 && target.searchParams.get("page") === "1") {
       target.searchParams.delete("page");

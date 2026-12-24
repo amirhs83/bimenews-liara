@@ -12,11 +12,8 @@ export function pageNumber(value: string | string[] | undefined): number | null 
   return Number.isSafeInteger(n) ? n : null;
 }
 
-export function archivePath(page: number, gallery = false) {
-  const params = new URLSearchParams();
-  if (gallery) params.set("section", "gallery");
-  if (page > 1) params.set("page", String(page));
-  return params.size ? `/archive?${params}` : "/archive";
+export function archivePath(page: number) {
+  return page > 1 ? `/archive?page=${page}` : "/archive";
 }
 
 export function categoryPath(slug: string, page = 1) {
