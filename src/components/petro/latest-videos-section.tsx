@@ -80,7 +80,7 @@ export default function LatestVideosSection({ videos }: { videos: HomePost[] }) 
           {/* Featured video (large, right) — muted autoplaying preview segment */}
           <div className="lg:col-span-7">
             <a
-              href={featured.href ?? "#"}
+              href={featured.href ?? undefined}
               className="block relative overflow-hidden rounded-2xl bg-zinc-900 aspect-video group ring-1 ring-zinc-800 hover:ring-blue-600/50 transition-all shadow-[0_0_60px_-15px_rgba(59,130,246,0.3)] hover:shadow-[0_0_80px_-10px_rgba(59,130,246,0.5)]"
             >
               <VideoVisual post={featured} segment={10} />
@@ -121,7 +121,7 @@ export default function LatestVideosSection({ videos }: { videos: HomePost[] }) 
                   {featured.title}
                 </h3>
                 <p className="text-[11px] sm:text-xs text-zinc-400 mt-1.5 sm:mt-2 tabular-nums">
-                  {featured.date} - {featured.time}
+                  <time dateTime={featured.publishedAt}>{featured.date} - {featured.time}</time>
                 </p>
               </div>
             </a>
@@ -133,7 +133,7 @@ export default function LatestVideosSection({ videos }: { videos: HomePost[] }) 
               {rest.map((video) => (
                 <a
                   key={video.id}
-                  href={video.href ?? "#"}
+                  href={video.href ?? undefined}
                   className="flex items-center gap-3 sm:gap-4 p-2 sm:p-3 rounded-xl bg-zinc-900/40 hover:bg-zinc-900/80 backdrop-blur-sm border border-zinc-800/60 hover:border-blue-700/40 transition-all group"
                 >
                   <div className="flex-1 min-w-0 text-right">
@@ -147,9 +147,9 @@ export default function LatestVideosSection({ videos }: { videos: HomePost[] }) 
                           {video.videoDuration}
                         </span>
                       )}
-                      <span className="tabular-nums text-[9px] sm:text-[10px] hidden sm:inline">
+                      <time dateTime={video.publishedAt} className="tabular-nums text-[9px] sm:text-[10px] hidden sm:inline">
                         {video.date}
-                      </span>
+                      </time>
                     </div>
                   </div>
                   <div className="relative w-24 sm:w-32 aspect-video flex-shrink-0 overflow-hidden rounded-lg bg-zinc-900 ring-1 ring-zinc-800 group-hover:ring-blue-600/50 transition-all">

@@ -24,22 +24,50 @@ export function listingMeta(title: string, description: string, page: number) {
   const label = `صفحه ${faDigits(page)}`;
   return {
     title: page === 1 ? title : `${title} — ${label}`,
-    description: page === 1 ? description : `${label} از ${description}`,
+    description: page === 1 ? description : `${label} | ${description}`,
   };
 }
 
-const topics = new Map([
-  ["insurance-market", "بازار بیمه ایران"],
-  ["international", "بین‌الملل و صنعت بیمه جهان"],
-  ["insurtech", "اینشورتک و فناوری بیمه"],
-  ["rules", "قوانین و مقررات بیمه"],
+const categoryDetails = new Map<string, { title: string; description: string }>([
+  ["insurance-market", {
+    title: "اخبار بازار بیمه ایران",
+    description: "آخرین اخبار شرکت‌های بیمه در ایران، آمار حق‌بیمه و خسارت، تغییرات مدیریتی و تحولات بازار بیمه کشور را بخوانید.",
+  }],
+  ["international", {
+    title: "اخبار صنعت بیمه جهان و بیمه اتکایی",
+    description: "اخبار بازارهای بین‌المللی بیمه، فعالیت بیمه‌گران جهان، تحولات بیمه اتکایی و تغییر مقررات بیمه در کشورهای مختلف.",
+  }],
+  ["insurtech", {
+    title: "اخبار اینشورتک و فناوری‌های صنعت بیمه",
+    description: "تازه‌های بیمه دیجیتال، استارتاپ‌های اینشورتک، فروش آنلاین بیمه، ارزیابی خسارت و کاربرد هوش مصنوعی در صنعت بیمه.",
+  }],
+  ["rules", {
+    title: "قوانین و مقررات بیمه و بخشنامه‌های بیمه مرکزی",
+    description: "اخبار مصوبات شورای عالی بیمه، آیین‌نامه‌ها و بخشنامه‌های بیمه مرکزی و تغییرات مقررات شرکت‌های بیمه و حقوق بیمه‌گذاران.",
+  }],
+  ["video", {
+    title: "ویدئوهای صنعت بیمه و گفت‌وگوهای تخصصی",
+    description: "گزارش‌های ویدئویی از رویدادهای صنعت بیمه و گفت‌وگو با مدیران و کارشناسان درباره بازار بیمه ایران و جهان را تماشا کنید.",
+  }],
+  ["magazine", {
+    title: "شماره‌های ماهنامه و گزارش‌های تخصصی صنعت بیمه",
+    description: `شماره‌های ماهنامه ${siteName}، گزارش‌های تحلیلی، پرونده‌های ویژه و گفت‌وگوهای تخصصی درباره صنعت بیمه را مرور کنید.`,
+  }],
 ]);
 
 export function categoryMeta(category: { name: string; slug: string }, page: number) {
-  const topic = topics.get(category.slug);
+  const details = categoryDetails.get(category.slug);
   return listingMeta(
-    topic ? `اخبار ${topic}` : category.name,
-    `آرشیو اخبار و تحلیل‌های ${topic ?? category.name} در ${siteName}`,
+    details?.title ?? category.name,
+    details?.description ?? `آرشیو اخبار و تحلیل‌های ${category.name} در ${siteName}`,
+    page,
+  );
+}
+
+export function archiveMeta(page: number) {
+  return listingMeta(
+    "آرشیو آخرین اخبار صنعت بیمه ایران و جهان",
+    "آخرین اخبار شرکت‌های بیمه، مقررات بیمه مرکزی، اینشورتک و بازارهای بین‌المللی بیمه را به ترتیب انتشار از جدیدترین خبر مرور کنید.",
     page,
   );
 }

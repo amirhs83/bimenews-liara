@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { archivePath, categoryMeta, categoryPath, isSelfCanonical, newsCanonical, newsMeta, pageNumber } from "../src/lib/seo";
+import { archiveMeta, archivePath, categoryMeta, categoryPath, isSelfCanonical, newsCanonical, newsMeta, pageNumber } from "../src/lib/seo";
+import { articleVideo, jsonLd, publisher, website } from "../src/lib/structured-data";
 import { absoluteUrl, postUrl, siteName } from "../src/lib/site";
 import { newsPath, storedNewsSlug, legacyNewsRedirect } from "../src/lib/news-path";
 import { generatedNewsSlug, editorialSlug, unusableNewsSlug } from "../src/lib/newsroom/slug";
@@ -25,6 +26,53 @@ test("category title gets the brand only from the layout and each page has its o
   assert.ok(!categoryMeta(cat, 2).title.includes(siteName));
   assert.notEqual(categoryMeta(cat, 1).description, categoryMeta(cat, 2).description);
   assert.equal(categoryMeta({ slug: "custom", name: "تحلیل" }, 1).title, "تحلیل");
+});
+
+test("the six public sections and archive have distinct and paginated metadata", () => {
+  const slugs = ["insurance-market", "international", "insurtech", "rules", "video", "magazine"];
+  const listings = [...slugs.map(slug => (page: number) => categoryMeta({ slug, name: "fallback" }, page)), archiveMeta];
+  const first = listings.map(meta => meta(1));
+  assert.equal(new Set(first.map(m => m.title)).size, listings.length);
+  assert.equal(new Set(first.map(m => m.description)).size, listings.length);
+  for (const meta of listings) {
+    assert.ok(!meta(1).title.includes(siteName));
+    assert.ok(!meta(1).title.includes("fallback"));
+    assert.match(meta(2).title, /صفحه ۲/);
+    assert.match(meta(2).description, /صفحه ۲/);
+  }
+});
+
+test("publisher and website share the public brand and JSON-LD preserves editorial text", () => {
+  assert.equal(publisher.name, siteName);
+  assert.equal(website.name, publisher.name);
+  assert.equal(website.url, publisher.url);
+  const data = { headline: "الف </script> ب", publisher };
+  assert.ok(!jsonLd(data).includes("<"));
+  assert.deepEqual(JSON.parse(jsonLd(data)), data);
+});
+
+test("video schema uses the original publication time, absolute media URLs and recorded seconds", () => {
+  const video = {
+    title: "گفت‌وگو", lead: "خبر بیمه", videoType: "UPLOAD", videoDuration: 125,
+    videoUrl: "/uploads/interview.mp4", publishedAt: new Date("2026-12-01T10:00:00+03:30"),
+  };
+  const thumb = "https://cdn.example.org/interview.jpg";
+  assert.deepEqual(articleVideo(video, thumb), {
+    "@type": "VideoObject", name: video.title, description: video.lead,
+    contentUrl: absoluteUrl(video.videoUrl), thumbnailUrl: thumb,
+    uploadDate: "2026-12-01T06:30:00.000Z", duration: "PT125S",
+  });
+  const unknown = articleVideo({ ...video, videoDuration: null }, "/cover.jpg");
+  assert.ok(unknown);
+  assert.equal(unknown.thumbnailUrl, absoluteUrl("/cover.jpg"));
+  assert.ok(!jsonLd(unknown).includes("duration"));
+  for (const videoType of ["NONE", "APARAT", "YOUTUBE"]) {
+    assert.equal(articleVideo({ ...video, videoType }, thumb), undefined);
+  }
+  for (const missing of [null, "", "#", "https://picsum.photos/100", "data:image/png;base64,abc"]) {
+    assert.equal(articleVideo(video, missing), undefined);
+    assert.equal(articleVideo({ ...video, videoUrl: missing }, thumb), undefined);
+  }
 });
 
 test("editor's metadata wins and automatic previews leave the editorial content alone", () => {

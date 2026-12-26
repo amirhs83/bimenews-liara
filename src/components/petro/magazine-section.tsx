@@ -18,7 +18,7 @@ export default function MagazineSection({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             {/* Magazine cover (right side in RTL) — uses the headline post's uploaded image when available */}
             <div className="lg:col-span-4 xl:col-span-3 flex justify-center lg:justify-start">
-              <a href={headline?.href ?? "#"} className="block group">
+              <a href={headline?.href ?? undefined} className="block group">
                 {headline?.imageUrl ? (
                   <Image
                     src={headline.imageUrl}
@@ -55,7 +55,7 @@ export default function MagazineSection({
               {/* Main headline */}
               {headline && (
                 <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold leading-[1.25] text-zinc-950 mb-8 lg:mb-10">
-                  <a href={headline.href ?? "#"} className="hover:text-red-700 transition-colors">
+                  <a href={headline.href ?? undefined} className="hover:text-red-700 transition-colors">
                     {headline.title}
                   </a>
                 </h2>
@@ -66,7 +66,7 @@ export default function MagazineSection({
                 {teasers.map((item) => (
                   <a
                     key={item.id}
-                    href={item.href ?? "#"}
+                    href={item.href ?? undefined}
                     className="group block border-t border-[#e3dfd6] py-4 sm:py-5"
                   >
                     <h3 className="font-bold text-base sm:text-lg text-zinc-950 leading-snug mb-1.5 group-hover:text-red-700 transition-colors">

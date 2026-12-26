@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd, publisher, website } from "@/lib/structured-data";
 import SiteHeader from "@/components/petro/site-header";
 import HomeRefresh from "@/components/petro/home-refresh";
 import CommodityTicker from "@/components/petro/commodity-ticker";
@@ -21,6 +22,7 @@ import {
   rssAlternates,
   siteDescription,
   siteName,
+  siteNameEn,
   siteTagline,
   siteUrl,
 } from "@/lib/site";
@@ -28,13 +30,12 @@ import {
 // Evaluate publication times and editorial positions on each homepage request.
 export const dynamic = "force-dynamic";
 
+const brandAliases = [...new Set([siteNameEn, "Bime News", "بیمه‌نیوز"])].filter(name => name !== siteName);
 const orgJsonLd = {
   "@context": "https://schema.org",
-  "@type": "NewsMediaOrganization",
-  name: siteName,
-  alternateName: ["BimeNews", "Bime News", "بیمه نیوز"],
-  url: siteUrl,
-  logo: absoluteUrl("/og-default.png"),
+  ...publisher,
+  alternateName: brandAliases,
+  description: siteDescription,
   sameAs: [
     "https://twitter.com/bimenews",
     "https://www.facebook.com/bimenews",
@@ -57,15 +58,13 @@ const orgJsonLd = {
 // (bimenews / bime news / بیمه نیوز) for brand-query rankings.
 const websiteJsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: siteName,
-  alternateName: ["BimeNews", "Bime News"],
-  url: siteUrl,
-  inLanguage: "fa-IR",
+  ...website,
+  alternateName: brandAliases,
+  publisher,
 };
 
 export const metadata: Metadata = {
-  title: `${siteName} | ${siteTagline}`,
+  title: { absolute: `${siteName} | ${siteTagline}` },
   description: siteDescription,
   alternates: { canonical: absoluteUrl("/"), ...rssAlternates },
   other: {
@@ -107,11 +106,11 @@ export default async function Home() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(orgJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(websiteJsonLd) }}
       />
       <HomeRefresh />
       <SiteHeader navItems={navItems} />

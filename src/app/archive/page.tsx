@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { Clock } from "lucide-react";
 import { db } from "@/lib/db";
 import { getNavCategories } from "@/lib/home-data";
-import { absoluteUrl } from "@/lib/site";
-import { ARCHIVE_SIZE as PAGE_SIZE, archivePath, listingMeta, pageNumber } from "@/lib/seo";
+import { absoluteUrl, rssAlternates, siteName } from "@/lib/site";
+import { ARCHIVE_SIZE as PAGE_SIZE, archiveMeta, archivePath, pageNumber } from "@/lib/seo";
 import { newsPath } from "@/lib/news-path";
 import { newsSearchFilter, newsSearchPageUrl, newsSearchQuery } from "@/lib/news-search";
 import { faDigits } from "@/lib/post-format";
@@ -25,10 +25,19 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   if (newsSearchQuery(q)) {
     return { title: "جست‌وجوی خبرها", robots: { index: false, follow: true } };
   }
+  const { title, description } = archiveMeta(page);
+  const canonical = absoluteUrl(archivePath(page));
+  const social = {
+    title: `${title} | ${siteName}`,
+    description,
+    images: [absoluteUrl("/og-default.png")],
+  };
   return {
-    ...listingMeta("آرشیو آخرین خبرها",
-      "همهٔ خبرهای منتشرشدهٔ بیمه نیوز، از جدیدترین به قدیمی‌ترین", page),
-    alternates: { canonical: absoluteUrl(archivePath(page)) },
+    title,
+    description,
+    alternates: { canonical, ...rssAlternates },
+    openGraph: { ...social, type: "website", locale: "fa_IR", siteName, url: canonical },
+    twitter: { ...social, card: "summary_large_image" },
   };
 }
 

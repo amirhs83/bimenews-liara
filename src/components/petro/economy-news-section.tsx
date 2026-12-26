@@ -40,7 +40,7 @@ export default function EconomyNewsSection({ items, mostViewed }: Props) {
               {items.map((item, idx) => (
                 <a
                   key={item.id}
-                  href={item.href ?? "#"}
+                  href={item.href ?? undefined}
                   className="flex gap-3 sm:gap-4 py-4 sm:py-5 group hover:bg-white rounded-lg -mx-2 px-2 transition-all"
                 >
                   <div className="hidden md:flex flex-col items-center pt-1 w-10 flex-shrink-0">
@@ -55,10 +55,10 @@ export default function EconomyNewsSection({ items, mostViewed }: Props) {
                         <Tag className="w-2.5 h-2.5" />
                         {item.category}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-zinc-500 tabular-nums">
+                      <time dateTime={item.publishedAt} className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-zinc-500 tabular-nums">
                         <Clock className="w-3 h-3" />
                         {item.date}
-                      </span>
+                      </time>
                     </div>
                     <h3 className="font-medium text-[14px] text-[#08328c] group-hover:text-blue-700 transition-colors leading-[26px] mb-1 sm:mb-1.5 line-clamp-2">
                       {item.title}
@@ -91,7 +91,7 @@ export default function EconomyNewsSection({ items, mostViewed }: Props) {
                 {mostViewed.map((item, idx) => (
                   <a
                     key={item.id}
-                    href={item.href ?? "#"}
+                    href={item.href ?? undefined}
                     className="flex items-center gap-3 px-3 sm:px-4 py-2.5 sm:py-3 group hover:bg-zinc-50 transition-colors"
                   >
                     <span className="text-xl sm:text-2xl font-bold text-zinc-200 group-hover:text-blue-600 transition-colors w-6 sm:w-7 flex-shrink-0 tabular-nums">

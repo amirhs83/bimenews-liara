@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { newsCanonical, newsMeta } from "@/lib/seo";
+import { articleVideo, jsonLd, publisher, website } from "@/lib/structured-data";
+import PostCardLink from "@/components/petro/post-card-link";
 import { newsPath, storedNewsSlug } from "@/lib/news-path";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -130,9 +132,12 @@ export default async function NewsPage({ params }: Params) {
   const newsArticleLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
+    url: canonical,
+    isPartOf: website,
     headline: post.title,
     description: newsMeta(post).description,
     image: ogImage ? [absoluteUrl(ogImage)] : undefined,
+    video: articleVideo(post, post.homeImage?.url || post.innerImage?.url || post.ogImage?.url),
     datePublished: publishedAt.toISOString(),
     dateModified: new Date(post.updatedAt).toISOString(),
     inLanguage: "fa-IR",
@@ -141,14 +146,7 @@ export default async function NewsPage({ params }: Params) {
       ? post.metaKeywords.split(",").map((k) => k.trim())
       : post.tags.map((t) => t.tag.name),
     author: { "@type": "Organization", name: siteName, url: absoluteUrl("/about") },
-    publisher: {
-      "@type": "Organization",
-      name: siteName,
-      logo: {
-        "@type": "ImageObject",
-        url: absoluteUrl("/og-default.png"),
-      },
-    },
+    publisher,
     mainEntityOfPage: canonical,
   };
 
@@ -174,11 +172,11 @@ export default async function NewsPage({ params }: Params) {
       <main className="flex-1 bg-white">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(newsArticleLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(newsArticleLd) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }}
         />
         <ViewPing slug={post.slug} />
 
@@ -230,10 +228,10 @@ export default async function NewsPage({ params }: Params) {
                       {c.category.name}
                     </Link>
                   ))}
-                <span className="inline-flex items-center gap-1 tabular-nums">
+                <time dateTime={publishedAt.toISOString()} className="inline-flex items-center gap-1 tabular-nums">
                   <Calendar className="w-3.5 h-3.5" />
                   {faDate(publishedAt)}
-                </span>
+                </time>
                 <span className="inline-flex items-center gap-1 tabular-nums">
                   <Clock className="w-3.5 h-3.5" />
                   {faTime(publishedAt)}
@@ -340,9 +338,9 @@ export default async function NewsPage({ params }: Params) {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
               {related.map((r) => (
-                <Link
+                <PostCardLink
                   key={r.id}
-                  href={r.hasOwnPage ? newsPath(r.slug) : "#"}
+                  href={r.hasOwnPage ? newsPath(r.slug) : null}
                   className="group lift-on-hover bg-white border border-zinc-200 rounded-xl overflow-hidden"
                 >
                   <div className="relative aspect-video overflow-hidden bg-zinc-100">
@@ -362,13 +360,13 @@ export default async function NewsPage({ params }: Params) {
                       <span className="bg-blue-50 text-blue-700 rounded-full px-2 py-0.5 font-medium">
                         {r.category.name}
                       </span>
-                      <span className="inline-flex items-center gap-1 tabular-nums">
+                      <time dateTime={r.publishedAt.toISOString()} className="inline-flex items-center gap-1 tabular-nums">
                         <Clock className="w-3 h-3" />
-                        {faDate(new Date(r.publishedAt))}
-                      </span>
+                        {faDate(r.publishedAt)}
+                      </time>
                     </div>
                   </div>
-                </Link>
+                </PostCardLink>
               ))}
             </div>
           </section>

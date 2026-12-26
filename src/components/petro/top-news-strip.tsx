@@ -39,7 +39,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
               {breaking.map((item) => (
                 <a
                   key={item.id}
-                  href={item.href ?? "#"}
+                  href={item.href ?? undefined}
                   className={`group flex items-stretch overflow-hidden rounded-[14px] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_4px_14px_rgba(0,0,0,0.12)] ${styles.refCard}`}
                 >
                   {/* Photo — right side (first child in RTL flow). 165x110
@@ -68,9 +68,9 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                     <div className="mt-auto flex items-center justify-between gap-3">
                       <span className={`flex shrink-0 items-center gap-1.5 text-[13px] leading-[18px] text-zinc-400 ${styles.refMeta}`}>
                         <Clock className="h-[17px] w-[17px] shrink-0" strokeWidth={1.8} />
-                        <span className="tabular-nums">
+                        <time dateTime={item.publishedAt} className="tabular-nums">
                           {item.publishedAt ? faRelativeTime(new Date(item.publishedAt)) : item.date}
-                        </span>
+                        </time>
                       </span>
                       {item.category ? (
                         <span className={`shrink-0 rounded-[8px] bg-[#C9CDCE] px-[10px] py-[11px] text-[13px] font-bold leading-[16px] text-white ${styles.refBadge}`}>
@@ -92,7 +92,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                   scoped `flatRoot` modifier (see top-news-strip.module.css).
                   Same site font (IRANSans), inset photo with sharp 90° corners. */}
               <a
-                href={hero.href ?? "#"}
+                href={hero.href ?? undefined}
                 className={`flex relative flex-col overflow-hidden rounded-[14px] border border-[#ECECF0] bg-white ${styles.flatRoot}`}
               >
                 {/* Photo — inset inside the card, sharp 90° corners */}
@@ -133,13 +133,14 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                     {hero.lead}
                   </p>
                   {/* Date + clock — pinned bottom-left (time added on mobile variant only) */}
-                  <div
+                  <time
+                    dateTime={hero.publishedAt}
                     className={`mt-auto flex items-center justify-end gap-1.5 lg:gap-2 pt-3 lg:pt-4 text-[12px] lg:text-[14px] text-zinc-400 ${styles.heroMeta}`}
                   >
                     <Clock className="w-[15px] h-[15px] lg:w-[17px] lg:h-[17px] shrink-0" strokeWidth={1.5} />
                     <span className="tabular-nums">{hero.date}</span>
                     <span className={`tabular-nums ${styles.metaTime}`}>{hero.time}</span>
-                  </div>
+                  </time>
                 </div>
               </a>
             </div>

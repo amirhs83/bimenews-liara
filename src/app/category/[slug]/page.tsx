@@ -6,7 +6,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { decodeParam } from "@/lib/url-param";
-import { absoluteUrl, rssAlternates, siteName, siteUrl } from "@/lib/site";
+import { absoluteUrl, rssAlternates, siteName } from "@/lib/site";
+import { jsonLd, website } from "@/lib/structured-data";
+import PostCardLink from "@/components/petro/post-card-link";
 import { faDate, faDigits } from "@/lib/post-format";
 import { getNavCategories } from "@/lib/home-data";
 import SiteHeader from "@/components/petro/site-header";
@@ -99,7 +101,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     name: `${title} | ${siteName}`,
     description,
     url: absoluteUrl(categoryPath(category.slug, page)),
-    isPartOf: { "@type": "WebSite", name: siteName, url: siteUrl },
+    isPartOf: website,
   };
 
   const breadcrumbLd = {
@@ -115,11 +117,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(collectionLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }}
       />
       <SiteHeader navItems={navCategories} />
       <CommodityTicker />
@@ -158,9 +160,9 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               {/* Cards grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                 {posts.map((post) => (
-                  <Link
+                  <PostCardLink
                     key={post.id}
-                    href={post.hasOwnPage ? newsPath(post.slug) : "#"}
+                    href={post.hasOwnPage ? newsPath(post.slug) : null}
                     className="group lift-on-hover bg-white border border-zinc-200 rounded-xl overflow-hidden"
                   >
                     <div className="relative aspect-video overflow-hidden bg-zinc-100">
@@ -186,17 +188,17 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                         {post.lead}
                       </p>
                       <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-3 border-t border-zinc-100">
-                        <span className="inline-flex items-center gap-1 tabular-nums">
+                        <time dateTime={post.publishedAt.toISOString()} className="inline-flex items-center gap-1 tabular-nums">
                           <Clock className="w-3 h-3" />
-                          {faDate(new Date(post.publishedAt))}
-                        </span>
+                          {faDate(post.publishedAt)}
+                        </time>
                         <span className="inline-flex items-center gap-1 text-blue-600 group-hover:gap-2 transition-all font-medium">
                           ادامه
                           <ChevronLeft className="w-3 h-3" />
                         </span>
                       </div>
                     </div>
-                  </Link>
+                  </PostCardLink>
                 ))}
               </div>
 

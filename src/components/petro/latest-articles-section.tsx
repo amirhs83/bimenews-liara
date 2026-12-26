@@ -55,7 +55,7 @@ export default function LatestArticlesSection({ items }: { items: HomePost[] }) 
           {items.map((article) => (
             <a
               key={article.id}
-              href={article.href ?? "#"}
+              href={article.href ?? undefined}
               className="group lift-on-hover bg-white border border-zinc-200 rounded-xl overflow-hidden flex sm:block"
             >
               {/* Image — 16:9 thumb on mobile, full-width on desktop */}
@@ -83,10 +83,10 @@ export default function LatestArticlesSection({ items }: { items: HomePost[] }) 
                   {article.lead}
                 </p>
                 <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-zinc-400 sm:pt-3 sm:border-t sm:border-zinc-100">
-                  <span className="inline-flex items-center gap-1 tabular-nums">
+                  <time dateTime={article.publishedAt} className="inline-flex items-center gap-1 tabular-nums">
                     <Clock className="w-3 h-3" />
                     {article.date}
-                  </span>
+                  </time>
                   <span className="inline-flex items-center gap-1 text-blue-600 group-hover:gap-2 transition-all font-medium">
                     ادامه
                     <ArrowLeft className="w-3 h-3" />

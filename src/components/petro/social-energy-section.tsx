@@ -187,7 +187,7 @@ export default function SocialEnergySection({ items }: { items: HomePost[] }) {
               {items.map((item, idx) => (
                 <a
                   key={item.id}
-                  href={item.href ?? "#"}
+                  href={item.href ?? undefined}
                   className={`flex items-start gap-2 sm:gap-3 py-3 sm:py-4 group ${
                     idx % 2 === 0
                       ? "md:border-l md:border-zinc-100 md:pl-6"
@@ -201,10 +201,10 @@ export default function SocialEnergySection({ items }: { items: HomePost[] }) {
                         <Tag className="w-2.5 h-2.5" />
                         {item.category}
                       </span>
-                      <span className="inline-flex items-center gap-1 tabular-nums">
+                      <time dateTime={item.publishedAt} className="inline-flex items-center gap-1 tabular-nums">
                         <Clock className="w-2.5 h-2.5" />
                         {item.date}
-                      </span>
+                      </time>
                     </div>
                     <h3 className="font-medium text-[14px] text-[#08328c] group-hover:text-blue-700 transition-colors leading-[26px] mb-1 sm:mb-1.5 line-clamp-2">
                       {item.title}
