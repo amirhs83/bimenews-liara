@@ -7,6 +7,7 @@ import { getNavCategories } from "@/lib/home-data";
 import { absoluteUrl } from "@/lib/site";
 import { ARCHIVE_SIZE as PAGE_SIZE, archivePath, listingMeta, pageNumber } from "@/lib/seo";
 import { newsPath } from "@/lib/news-path";
+import { newsSearchFilter, newsSearchPageUrl, newsSearchQuery } from "@/lib/news-search";
 import { faDigits } from "@/lib/post-format";
 import SiteHeader from "@/components/petro/site-header";
 import SiteFooter from "@/components/petro/site-footer";
@@ -15,12 +16,15 @@ import BackToTop from "@/components/petro/back-to-top";
 import SmartImage from "@/components/petro/smart-image";
 
 export const revalidate = 60;
-type Props = { searchParams: Promise<{ page?: string | string[] }> };
+type Props = { searchParams: Promise<{ page?: string | string[]; q?: string | string[] }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { page: rawPage } = await searchParams;
+  const { page: rawPage, q } = await searchParams;
   const page = pageNumber(rawPage);
   if (!page) notFound();
+  if (newsSearchQuery(q)) {
+    return { title: "جست‌وجوی خبرها", robots: { index: false, follow: true } };
+  }
   return {
     ...listingMeta("آرشیو آخرین خبرها",
       "همهٔ خبرهای منتشرشدهٔ بیمه نیوز، از جدیدترین به قدیمی‌ترین", page),
@@ -29,12 +33,14 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function ArchivePage({ searchParams }: Props) {
-  const { page: rawPage } = await searchParams;
+  const { page: rawPage, q } = await searchParams;
   const page = pageNumber(rawPage);
   if (!page) notFound();
-  const pageUrl = archivePath;
+  const query = newsSearchQuery(q);
+  const pageUrl = (number: number) => newsSearchPageUrl(query, number);
   const where = {
     status: "PUBLISHED" as const, publishedAt: { lte: new Date() },
+    ...newsSearchFilter(query),
   };
   const total = await db.post.count({ where });
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -60,13 +66,14 @@ export default async function ArchivePage({ searchParams }: Props) {
 
   return (
     <>
-      <SiteHeader navItems={navItems} />
+      <SiteHeader navItems={navItems} searchQuery={query} />
       <CommodityTicker />
       <main className="flex-1 bg-white" dir="rtl">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          <h1 className="text-xl sm:text-2xl font-bold text-right border-b-2 border-[#08328c] pb-3 mb-2">آرشیو آخرین خبرها</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-right border-b-2 border-[#08328c] pb-3 mb-2">{query ? "نتایج جست‌وجو" : "آرشیو آخرین خبرها"}</h1>
+          {query && <p className="mb-3 break-words text-sm text-zinc-600">جست‌وجو برای «<bdi>{query}</bdi>»</p>}
           {posts.length === 0 ? (
-            <p className="text-center text-sm text-zinc-500 py-12">هنوز خبری منتشر نشده است.</p>
+            <p className="text-center text-sm text-zinc-500 py-12">{query ? "خبری مطابق این عبارت پیدا نشد." : "هنوز خبری منتشر نشده است."}</p>
           ) : (
             <ul className="divide-y-2 divide-dotted divide-zinc-200">
               {posts.map(post => {
@@ -103,19 +110,19 @@ export default async function ArchivePage({ searchParams }: Props) {
           {totalPages > 1 && (
             <nav aria-label="صفحه‌بندی آرشیو خبرها" className="flex flex-wrap items-center justify-center mt-6 text-base sm:text-lg" dir="rtl">
               {page > 1 ? (
-                <Link rel="prev" href={pageUrl(page - 1)} className="min-h-11 border border-zinc-200 rounded-r-lg px-4 py-2 text-slate-600 hover:bg-zinc-100">قبلی</Link>
+                <Link rel="prev" href={pageUrl(page - 1)} prefetch={query ? false : undefined} className="min-h-11 border border-zinc-200 rounded-r-lg px-4 py-2 text-slate-600 hover:bg-zinc-100">قبلی</Link>
               ) : (
                 <span aria-disabled="true" className="min-h-11 border border-zinc-200 rounded-r-lg px-4 py-2 text-zinc-300">قبلی</span>
               )}
               {visiblePages.map(number => (
-                <Link key={number} href={pageUrl(number)} aria-label={`صفحه ${faDigits(number)}`}
+                <Link key={number} href={pageUrl(number)} prefetch={query ? false : undefined} aria-label={`صفحه ${faDigits(number)}`}
                   aria-current={number === page ? "page" : undefined}
                   className={`min-w-11 min-h-11 border border-zinc-200 px-3 py-2 text-center tabular-nums ${number === page ? "bg-[#003b57] text-white" : "text-slate-600 hover:bg-zinc-100"}`}>
                   {faDigits(number)}
                 </Link>
               ))}
               {page < totalPages ? (
-                <Link rel="next" href={pageUrl(page + 1)} className="min-h-11 border border-zinc-200 rounded-l-lg px-4 py-2 text-slate-600 hover:bg-zinc-100">بعدی</Link>
+                <Link rel="next" href={pageUrl(page + 1)} prefetch={query ? false : undefined} className="min-h-11 border border-zinc-200 rounded-l-lg px-4 py-2 text-slate-600 hover:bg-zinc-100">بعدی</Link>
               ) : (
                 <span aria-disabled="true" className="min-h-11 border border-zinc-200 rounded-l-lg px-4 py-2 text-zinc-300">بعدی</span>
               )}
