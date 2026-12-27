@@ -35,6 +35,44 @@ function mediaUrl(value?: string | null) {
   }
 }
 
+type ArticleImage = {
+  url: string;
+  alt: string;
+  width: number | null;
+  height: number | null;
+};
+
+export function articlePreview(post: {
+  title: string;
+  ogImage: ArticleImage | null;
+  homeImage: ArticleImage | null;
+  innerImage: ArticleImage | null;
+  homeImageAlt: string;
+  innerImageAlt: string;
+}) {
+  function preview(image: ArticleImage | null, alt?: string) {
+    const url = mediaUrl(image?.url);
+    if (!image || !url) return;
+    return { url, alt: alt?.trim() || image.alt?.trim() || post.title };
+  }
+
+  // The editor's explicit share image wins. For the automatic choice, prefer
+  // an existing large photo without changing the visible photo or its crop.
+  const selected = preview(post.ogImage);
+  if (selected) return selected;
+  const home = preview(post.homeImage, post.homeImageAlt);
+  const inner = preview(post.innerImage, post.innerImageAlt);
+  const large = (image: ArticleImage | null) =>
+    !!image?.width && !!image.height && image.width >= 1200 && image.width * image.height > 300_000;
+  if (inner && large(post.innerImage) && !large(post.homeImage)) return inner;
+  return home ?? inner;
+}
+
+// A scheduled story may be saved before its first publication.
+export function articleModifiedAt(post: { publishedAt: Date; updatedAt: Date }) {
+  return (post.updatedAt > post.publishedAt ? post.updatedAt : post.publishedAt).toISOString();
+}
+
 type VideoPost = {
   title: string;
   lead: string;

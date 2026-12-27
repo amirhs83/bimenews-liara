@@ -58,7 +58,9 @@ export async function middleware(req: NextRequest) {
     const target = req.nextUrl.clone();
     const alias = slug && legacyNewsRedirect(slug);
     if (alias) target.pathname = `/news/${alias}`;
-    if (pathname === "/category/regulation") target.pathname = "/category/insurance-market";
+    if (pathname === "/category/regulation" || pathname === "/category/market") {
+      target.pathname = "/category/insurance-market";
+    }
     const galleryArchive = pathname === "/archive" && target.searchParams.getAll("section").includes("gallery");
     if (pathname === "/category/reports" || galleryArchive) {
       target.pathname = "/archive";

@@ -48,8 +48,14 @@ export default function MagazineSection({
               {/* Edition line */}
               <div className="flex items-center gap-2 text-[11px] sm:text-xs font-bold tracking-[0.18em] text-zinc-800 uppercase mb-3 sm:mb-4">
                 <span>شماره ماهنامه</span>
-                <span className="text-zinc-400">|</span>
-                <span className="text-zinc-500">{faDateLong(new Date())}</span>
+                {headline && (
+                  <>
+                    <span className="text-zinc-400">|</span>
+                    <time className="text-zinc-500" dateTime={headline.publishedAt}>
+                      {faDateLong(new Date(headline.publishedAt))}
+                    </time>
+                  </>
+                )}
               </div>
 
               {/* Main headline */}

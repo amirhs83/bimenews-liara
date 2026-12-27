@@ -104,7 +104,7 @@ export default function TopNewsStrip({ breaking, hero }: Props) {
                       ratio="auto"
                       category={hero.categoryKey}
                       priority
-                      sizes="(max-width: 1024px) 100vw, 660px"
+                      sizes="(min-width: 1440px) 658px, (min-width: 1024px) calc(50vw - 62px), (min-width: 640px) calc(100vw - 58px), calc(100vw - 20px)"
                       className={`aspect-video w-full ${styles.heroImg}`}
                     />
 

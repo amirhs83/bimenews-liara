@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { CATEGORY_SIZE as PAGE_SIZE, categoryMeta, categoryPath, pageNumber } from "@/lib/seo";
 import { newsPath } from "@/lib/news-path";
+import { canRetryPublicImage, newsGridSizes } from "@/lib/news-images";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -84,7 +85,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       take: PAGE_SIZE,
       select: {
         id: true, slug: true, title: true, lead: true, hasOwnPage: true,
-        publishedAt: true, homeImageAlt: true, homeImage: { select: { url: true } },
+        publishedAt: true, homeImageAlt: true, homeImage: { select: { url: true, size: true } },
       },
     }),
     db.post.count({ where }),
@@ -169,6 +170,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
                       <SmartImage
                         src={post.homeImage?.url}
                         alt={post.homeImageAlt || post.title}
+                        sizes={newsGridSizes}
+                        retryPublicImage={canRetryPublicImage(post.homeImage)}
                         ratio="auto"
                         category={category.slug}
                         className="!w-full !h-full"

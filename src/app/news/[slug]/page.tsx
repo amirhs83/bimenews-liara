@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { newsCanonical, newsMeta } from "@/lib/seo";
-import { articleVideo, jsonLd, publisher, website } from "@/lib/structured-data";
+import { articleModifiedAt, articlePreview, articleVideo, jsonLd, publisher, website } from "@/lib/structured-data";
 import PostCardLink from "@/components/petro/post-card-link";
 import { newsPath, storedNewsSlug } from "@/lib/news-path";
+import { newsGridSizes } from "@/lib/news-images";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { decodeParam } from "@/lib/url-param";
@@ -57,7 +58,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   const { title, description } = newsMeta(post);
   const canonical = newsCanonical(post.slug, post.canonicalUrl);
-  const ogImage = post.ogImage?.url || post.homeImage?.url || post.innerImage?.url;
+  const preview = articlePreview(post);
 
   return {
     title,
@@ -72,19 +73,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       siteName,
       type: "article",
       publishedTime: post.publishedAt.toISOString(),
-      modifiedTime: post.updatedAt.toISOString(),
+      modifiedTime: articleModifiedAt(post),
       section: post.category.name,
       tags: post.tags.map((t) => t.tag.name),
-      images: ogImage ? [{ url: absoluteUrl(ogImage), alt: post.homeImageAlt }] : undefined,
+      images: preview ? [preview] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       site: "@bimenews",
       title,
       description,
-      images: ogImage
-        ? [{ url: absoluteUrl(ogImage), alt: post.homeImageAlt || title }]
-        : undefined,
+      images: preview ? [preview] : undefined,
     },
   };
 }
@@ -127,7 +126,7 @@ export default async function NewsPage({ params }: Params) {
     : post.homeImageAlt || post.title;
   const publishedAt = new Date(post.publishedAt);
   const canonical = newsCanonical(post.slug, post.canonicalUrl);
-  const ogImage = post.ogImage?.url || post.homeImage?.url || post.innerImage?.url;
+  const preview = articlePreview(post);
 
   const newsArticleLd = {
     "@context": "https://schema.org",
@@ -136,10 +135,10 @@ export default async function NewsPage({ params }: Params) {
     isPartOf: website,
     headline: post.title,
     description: newsMeta(post).description,
-    image: ogImage ? [absoluteUrl(ogImage)] : undefined,
+    image: preview ? [preview.url] : undefined,
     video: articleVideo(post, post.homeImage?.url || post.innerImage?.url || post.ogImage?.url),
     datePublished: publishedAt.toISOString(),
-    dateModified: new Date(post.updatedAt).toISOString(),
+    dateModified: articleModifiedAt(post),
     inLanguage: "fa-IR",
     articleSection: post.category.name,
     keywords: post.metaKeywords
@@ -251,6 +250,7 @@ export default async function NewsPage({ params }: Params) {
                   ratio="auto"
                   category={post.category.slug}
                   priority
+                  sizes="(min-width: 1024px) 852px, (min-width: 900px) 868px, calc(100vw - 32px)"
                   className="!w-full !h-full"
                 />
               </div>
@@ -347,6 +347,7 @@ export default async function NewsPage({ params }: Params) {
                     <SmartImage
                       src={r.homeImage?.url}
                       alt={r.homeImageAlt || r.title}
+                      sizes={newsGridSizes}
                       ratio="auto"
                       category={r.category.slug}
                       className="!w-full !h-full"

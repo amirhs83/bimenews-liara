@@ -14,6 +14,7 @@ interface SmartImageProps {
   priority?: boolean;
   eager?: boolean; // force eager loading even if not priority
   sizes?: string;
+  retryPublicImage?: boolean;
 }
 
 const ratioClasses: Record<Ratio, string> = {
@@ -26,9 +27,10 @@ const ratioClasses: Record<Ratio, string> = {
 const DEFAULT_SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 680px";
 
 function NewsImage({
-  src, alt, priority, eager, sizes,
+  src, alt, priority, eager, sizes, retryPublicImage,
 }: SmartImageProps & { src: string }) {
   const [state, setState] = useState<"loading" | "loaded" | "failed">("loading");
+  const [direct, setDirect] = useState(false);
 
   // Keep the frame empty on failure. Never substitute a different photograph.
   if (state === "failed") return null;
@@ -44,13 +46,20 @@ function NewsImage({
         }`}
       >
         <Image
+          key={direct ? "direct" : "optimized"}
           src={src}
           alt={alt}
           fill
           sizes={sizes}
           priority={priority || eager}
+          fetchPriority={priority ? "high" : undefined}
+          unoptimized={direct}
+          referrerPolicy={direct ? "no-referrer" : undefined}
           onLoad={() => setState("loaded")}
-          onError={() => setState("failed")}
+          onError={() => {
+            if (retryPublicImage && !direct) setDirect(true);
+            else setState("failed");
+          }}
           className="w-full h-full object-contain transition-transform duration-300"
         />
       </div>
@@ -66,6 +75,7 @@ export default function SmartImage({
   priority = false,
   eager = false,
   sizes = DEFAULT_SIZES,
+  retryPublicImage = false,
 }: SmartImageProps) {
   const imageUrl = src?.trim();
   // Older sample posts can also have a Picsum URL stored as the source.
@@ -83,6 +93,7 @@ export default function SmartImage({
           priority={priority}
           eager={eager}
           sizes={sizes}
+          retryPublicImage={retryPublicImage}
         />
       )}
     </div>
