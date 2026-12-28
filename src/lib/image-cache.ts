@@ -1,36 +1,49 @@
-import { mkdir, readlink } from "node:fs/promises";
+import { access, constants, lstat, mkdir, readlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
+// Either cache or images may be a link into an empty temporary mount.
+// Walk link targets one component at a time so a nested link cannot silently
+// redirect directory creation outside the temporary root.
+async function prepareDirectory(path: string, temp: string, hops = 0): Promise<string> {
+  const entry = await lstat(path).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") throw error;
+    return undefined;
+  });
+  if (!entry) {
+    await mkdir(path, { recursive: true });
+    return path;
+  }
+  if (entry.isDirectory()) return path;
+  if (!entry.isSymbolicLink()) throw new Error("ENOTDIR");
+  if (hops >= 8) throw new Error("ELOOP");
+
+  const target = resolve(dirname(path), await readlink(path));
+  const suffix = relative(temp, target);
+  if (suffix === ".." || suffix.startsWith(`..${sep}`) || isAbsolute(suffix)) {
+    throw new Error("LINK_OUTSIDE_TEMP");
+  }
+
+  let directory = temp;
+  for (const part of suffix.split(sep).filter(Boolean)) {
+    directory = await prepareDirectory(join(directory, part), temp, hops + 1);
+  }
+  return directory;
+}
+
 export async function initializeImageCache() {
-  // Liara can link the Next.js cache into an empty temporary filesystem.
-  // mkdir cannot follow a directory symlink until its target exists.
   const cacheDir = resolve(".next", "cache");
-  let link: string;
+  const temp = resolve(tmpdir());
+  let stage = "cache";
   try {
-    link = await readlink(cacheDir);
-  } catch {
-    // Next.js initializes a regular cache directory itself.
-    return;
-  }
-
-  const target = resolve(dirname(cacheDir), link);
-  const insideTemp = relative(resolve(tmpdir()), target);
-  if (
-    !insideTemp ||
-    insideTemp === ".." ||
-    insideTemp.startsWith(`..${sep}`) ||
-    isAbsolute(insideTemp)
-  ) {
-    return;
-  }
-
-  try {
-    await mkdir(join(target, "images"), { recursive: true });
+    const cache = await prepareDirectory(cacheDir, temp);
+    stage = "images";
+    await prepareDirectory(join(cache, "images"), temp);
+    // Verify the exact path Next will use before it initializes its disk LRU.
+    stage = "access";
+    await access(join(cacheDir, "images"), constants.W_OK | constants.X_OK);
   } catch (error) {
-    console.warn(
-      "[image-cache] Could not initialize the temporary image cache:",
-      (error as NodeJS.ErrnoException).code,
-    );
+    const { code, message } = error as NodeJS.ErrnoException;
+    console.warn("[image-cache] Could not prepare image cache:", stage, code ?? message);
   }
 }
